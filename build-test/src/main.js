@@ -640,6 +640,11 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
             await this.setStateChangedAsync(lastActionState, adapter_core_1.I18n.t("Remote start skipped: missing RFID"), true);
             return false;
         }
+        if (this.usesOcpp() && this.connectorStatuses.get(connectorKey(ref.chargePointId, ref.connectorId))?.status === "Charging") {
+            this.log.debug(`OCPP remote start skipped because connector ${ref.connectorId} is already charging`);
+            await this.setStateChangedAsync(lastActionState, "OCPP remote start skipped: connector is already charging", true);
+            return true;
+        }
         await this.ensureConnectorOn(ref, "before remoteStart");
         if (this.usesOcpp()) {
             const idTag = this.config.rfid || "ioBroker";
@@ -1349,35 +1354,43 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
         }
         if (changed.maxCurrent !== previous.maxCurrent) {
             if (changed.maxCurrent === null) {
-                await this.sendOcppCommand(changed.chargePointId, "ClearChargingProfile", {
-                    connectorId: changed.connectorId,
-                    chargingProfilePurpose: "TxDefaultProfile",
-                });
+                for (const chargingProfilePurpose of ["TxDefaultProfile", "TxProfile"]) {
+                    await this.sendOcppCommand(changed.chargePointId, "ClearChargingProfile", {
+                        connectorId: changed.connectorId,
+                        chargingProfilePurpose,
+                    });
+                }
             }
             else {
                 const transactionId = await this.getOcppTransactionId({
                     chargePointId: changed.chargePointId,
                     connectorId: changed.connectorId,
                 });
-                const response = await this.sendOcppCommand(changed.chargePointId, "SetChargingProfile", {
-                    connectorId: changed.connectorId,
-                    csChargingProfiles: {
-                        chargingProfileId: 1,
-                        transactionId,
-                        stackLevel: 0,
-                        chargingProfilePurpose: transactionId === undefined ? "TxDefaultProfile" : "TxProfile",
-                        chargingProfileKind: "Relative",
-                        chargingSchedule: {
-                            duration: 86400,
-                            chargingRateUnit: "A",
-                            chargingSchedulePeriod: [{ startPeriod: 0, limit: changed.maxCurrent, numberPhases: this.config.pvPhases }],
-                        },
-                    },
-                });
-                if (response.status !== "Accepted") {
-                    throw new Error(`OCPP SetChargingProfile was ${String(response.status)}`);
+                await this.setOcppChargingProfile(changed, "TxDefaultProfile");
+                if (transactionId !== undefined) {
+                    await this.setOcppChargingProfile(changed, "TxProfile", transactionId);
                 }
             }
+        }
+    }
+    async setOcppChargingProfile(settings, chargingProfilePurpose, transactionId) {
+        const response = await this.sendOcppCommand(settings.chargePointId, "SetChargingProfile", {
+            connectorId: settings.connectorId,
+            csChargingProfiles: {
+                chargingProfileId: (chargingProfilePurpose === "TxDefaultProfile" ? 100 : 200) + settings.connectorId,
+                transactionId,
+                stackLevel: 0,
+                chargingProfilePurpose,
+                chargingProfileKind: "Relative",
+                chargingSchedule: {
+                    duration: 86400,
+                    chargingRateUnit: "A",
+                    chargingSchedulePeriod: [{ startPeriod: 0, limit: settings.maxCurrent, numberPhases: this.config.pvPhases }],
+                },
+            },
+        });
+        if (response.status !== "Accepted") {
+            throw new Error(`OCPP SetChargingProfile (${chargingProfilePurpose}) was ${String(response.status)}`);
         }
     }
     async handleSetting(relativeId, value) {

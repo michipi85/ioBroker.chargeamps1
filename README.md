@@ -128,6 +128,8 @@ The existing `chargepoints.*` data points are kept. OCPP status notifications, t
 - Restore OCPP transaction IDs for remote stop and reset command buttons immediately
 - Improve diagnostics for rejected OCPP remote starts
 - Restore OCPP transaction IDs for active charging-profile changes
+- Synchronize OCPP default and active charging profiles when changing current
+- Skip OCPP remote starts while the connector is already charging
 
 ### 1.1.1 (2026-11-08)
 
