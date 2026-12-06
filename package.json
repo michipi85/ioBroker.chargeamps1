@@ -35,12 +35,12 @@
     "@iobroker/adapter-react-v5": "^8.3.3",
     "@iobroker/testing": "^5.3.0",
     "@iobroker/types": "^7.2.3",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/ws": "^8.5.14",
-    "eslint": "^10.13.0",
+    "eslint": "^10.16.0",
     "globals": "^17.13.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.1"
+    "typescript-eslint": "^8.74.0"
   },
   "overrides": {
     "serialize-javascript": "^7.0.5"
