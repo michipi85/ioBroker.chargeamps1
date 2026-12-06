@@ -126,6 +126,8 @@ The existing `chargepoints.*` data points are kept. OCPP status notifications, t
 - Hide cloud credentials and API settings in local OCPP mode
 - Set connection state when an OCPP charge point connects
 - Restore OCPP transaction IDs for remote stop and reset command buttons immediately
+- Improve diagnostics for rejected OCPP remote starts
+- Restore OCPP transaction IDs for active charging-profile changes
 
 ### 1.1.1 (2026-11-08)
 

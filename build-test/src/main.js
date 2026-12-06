@@ -642,12 +642,15 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
         }
         await this.ensureConnectorOn(ref, "before remoteStart");
         if (this.usesOcpp()) {
+            const idTag = this.config.rfid || "ioBroker";
             const response = await this.sendOcppCommand(ref.chargePointId, "RemoteStartTransaction", {
                 connectorId: ref.connectorId,
-                idTag: this.config.rfid || "ioBroker",
+                idTag,
             });
             if (response.status !== "Accepted") {
-                throw new Error(`OCPP RemoteStartTransaction was ${String(response.status)}`);
+                const connectorStatus = this.connectorStatuses.get(connectorKey(ref.chargePointId, ref.connectorId))?.status || "unknown";
+                const idTagSource = this.config.rfid ? "configured RFID" : "default idTag";
+                throw new Error(`OCPP RemoteStartTransaction was ${String(response.status)} (connector status: ${connectorStatus}, ${idTagSource})`);
             }
         }
         else {
@@ -670,18 +673,7 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
     }
     async remoteStopConnector(ref) {
         if (this.usesOcpp()) {
-            let transactionId = this.ocppTransactions.get(connectorKey(ref.chargePointId, ref.connectorId));
-            if (transactionId === undefined) {
-                const ids = this.connectorObjectIds(ref);
-                const state = ids
-                    ? await this.getStateAsync(`chargepoints.${ids.cpId}.connectors.${ids.connectorId}.status.sessionId`)
-                    : undefined;
-                const persistedTransactionId = Number(state?.val);
-                if (Number.isInteger(persistedTransactionId) && persistedTransactionId > 0) {
-                    transactionId = persistedTransactionId;
-                    this.ocppTransactions.set(connectorKey(ref.chargePointId, ref.connectorId), transactionId);
-                }
-            }
+            const transactionId = await this.getOcppTransactionId(ref);
             if (transactionId === undefined) {
                 throw new Error("OCPP remote stop requires an active transaction ID");
             }
@@ -1107,6 +1099,23 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
         }
         return client.sendCommand(action, payload);
     }
+    async getOcppTransactionId(ref) {
+        const key = connectorKey(ref.chargePointId, ref.connectorId);
+        const activeTransactionId = this.ocppTransactions.get(key);
+        if (activeTransactionId !== undefined) {
+            return activeTransactionId;
+        }
+        const ids = this.connectorObjectIds(ref);
+        const state = ids
+            ? await this.getStateAsync(`chargepoints.${ids.cpId}.connectors.${ids.connectorId}.status.sessionId`)
+            : undefined;
+        const persistedTransactionId = Number(state?.val);
+        if (Number.isInteger(persistedTransactionId) && persistedTransactionId > 0) {
+            this.ocppTransactions.set(key, persistedTransactionId);
+            return persistedTransactionId;
+        }
+        return undefined;
+    }
     async handleOcppRequest(client, action, payload) {
         const chargePointId = client.chargePointId;
         switch (action) {
@@ -1346,7 +1355,10 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
                 });
             }
             else {
-                const transactionId = this.ocppTransactions.get(connectorKey(changed.chargePointId, changed.connectorId));
+                const transactionId = await this.getOcppTransactionId({
+                    chargePointId: changed.chargePointId,
+                    connectorId: changed.connectorId,
+                });
                 const response = await this.sendOcppCommand(changed.chargePointId, "SetChargingProfile", {
                     connectorId: changed.connectorId,
                     csChargingProfiles: {
@@ -1425,8 +1437,21 @@ class ChargeampsHalo extends adapter_core_1.Adapter {
                 changed.maxCurrent = normalizeCurrent(maxCurrent);
             }
         }
-        await this.writeConnectorSettings(changed, settings);
-        this.connectorSettings.set(connectorKey(ref.chargePointId, ref.connectorId), changed);
+        try {
+            await this.writeConnectorSettings(changed, settings);
+            this.connectorSettings.set(connectorKey(ref.chargePointId, ref.connectorId), changed);
+        }
+        catch (error) {
+            const previousValue = field === "mode"
+                ? settings.mode
+                : field === "rfidLock"
+                    ? settings.rfidLock
+                    : field === "cableLock"
+                        ? settings.cableLock
+                        : settings.maxCurrent ?? null;
+            await this.setStateAsync(relativeId, previousValue, true);
+            throw error;
+        }
     }
     resolveConnector(relativeId) {
         const parts = relativeId.split(".");
