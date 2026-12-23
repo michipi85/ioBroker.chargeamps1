@@ -1,1 +1,11 @@
-node_modules
+# No dot-directories except github/vscode
+.*/
+!.vscode/
+!.github/
+
+node_modules/
+build-test/
+coverage/
+iobroker.*.tgz
+Thumbs.db
+.commitinfo

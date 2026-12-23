@@ -1,39 +1,36 @@
-import globals from "globals";
-import js from "@eslint/js";
-import json from "@eslint/json";
-import { defineConfig } from "eslint/config";
-import tseslint from "typescript-eslint";
+// ioBroker eslint template configuration file for js and ts files
+// Please note that esm or react based modules need additional modules loaded.
+import config from '@iobroker/eslint-config';
 
-export default defineConfig([
-  {
-    ignores: [
-      "**/*",
-      "!src/**",
-      "!test/**",
-      "!admin/jsonConfig.json",
-      "!io-package.json",
-      "!package.json",
-      "!eslint.config.mjs",
-    ],
-  },
-  {
-    files: ["**/*.{js,mjs,cjs}"],
-    ...js.configs.recommended,
-    languageOptions: {
-      globals: globals.node,
-    },
-  },
-  ...tseslint.configs.recommended.map((config) => ({
+export default [
     ...config,
-    files: ["**/*.{ts,mts,cts}"],
-    languageOptions: {
-      ...config.languageOptions,
-      globals: globals.node,
+    {
+        // specify files to exclude from linting here
+        ignores: [
+            '.dev-server/',
+            '.vscode/',
+            '*.test.js',
+            'test/**/*.js',
+            '*.config.mjs',
+            'build',
+            'build-test',
+            'dist',
+        ],
     },
-  })),
-  {
-    files: ["**/*.json"],
-    plugins: { json },
-    language: "json/json",
-  },
-]);
+    {
+        // you may disable some 'jsdoc' warnings - but using jsdoc is highly recommended
+        // as this improves maintainability. jsdoc warnings will not block build process.
+        rules: {
+            'jsdoc/require-jsdoc': 'off',
+            'jsdoc/require-param': 'off',
+            // 'jsdoc/require-param-description': 'off',
+            // 'jsdoc/require-returns-description': 'off',
+            // 'jsdoc/require-returns-check': 'off',
+        },
+    },
+    {
+        // node:test runs the returned promises itself
+        files: ['test/**/*.ts'],
+        rules: { '@typescript-eslint/no-floating-promises': 'off' },
+    },
+];
