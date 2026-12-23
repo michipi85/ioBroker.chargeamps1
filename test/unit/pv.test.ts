@@ -4,7 +4,7 @@ import { PvAutomation, type PvTiming } from '../../src/pv-automation';
 import { chargingPower, pvCurrent, pvLimits } from '../../src/pv-logic';
 import { ScheduleAutomation } from '../../src/schedule-automation';
 import type { Wallbox } from '../../src/wallbox';
-import { addConnector, createWallbox, FakeAdapter, FakeBackend, REF, report, sleep } from './helpers';
+import { addConnector, createWallbox, FakeAdapter, FakeBackend, REF, report, sleep, waitFor } from './helpers';
 
 const GRID = 'meter.0.power';
 
@@ -97,7 +97,7 @@ test('reaches the possible current without oscillating', async () => {
         report(s.wallbox, 'Charging', current ?? 0);
     }
     s.pv.stop();
-    assert.equal(currents.at(-1), 12 + 0, 'floor(13.04) with reserve is 12');
+    assert.equal(currents.at(-1), 12, 'floor(13.04) with reserve is 12');
     assert.deepEqual(s.backend.commands, ['On 12']);
 });
 
@@ -107,7 +107,7 @@ test('a rejected start is logged and does not terminate the adapter', async () =
     s.grid(-9000);
     await sleep(0);
     s.backend.failWith = new Error('Rejected');
-    await sleep(30);
+    await waitFor(() => s.adapter.states['automation.pv.lastAction'] === 'error');
     s.pv.stop();
     assert.ok(s.adapter.warnings.some(message => message.includes('Rejected')));
     assert.equal(s.adapter.states['automation.pv.lastAction'], 'error');
@@ -118,12 +118,12 @@ test('starts with surplus and pauses without', async () => {
     const s = await setup({}, { maxHoldMs: 0 });
     report(s.wallbox, 'Preparing');
     s.grid(-9000);
-    await sleep(30);
+    await waitFor(() => s.adapter.states['automation.pv.lastAction'] === 'remote_start');
     assert.ok(s.backend.commands.includes('start'));
     report(s.wallbox, 'Charging', 6);
     s.backend.commands.length = 0;
     s.grid(5000);
-    await sleep(30);
+    await waitFor(() => s.backend.commands.includes('stop'));
     s.pv.stop();
     assert.ok(s.backend.commands.includes('stop'));
     assert.equal(s.adapter.states['automation.pv.pausedByAutomation'], true);
@@ -138,7 +138,7 @@ test('pauses when the grid value is missing or outdated', async () => {
         const s = await setup();
         report(s.wallbox, 'Charging', 6);
         s.grid(value, age);
-        await sleep(20);
+        await waitFor(() => s.backend.commands.length > 0);
         s.pv.stop();
         assert.deepEqual(s.backend.commands, ['stop']);
     }
@@ -148,7 +148,7 @@ test('ends the automation once the vehicle is full', async () => {
     const s = await setup({ pvCompletionStandbyDelaySeconds: 0 });
     report(s.wallbox, 'SuspendedEV');
     s.grid(-9000);
-    await sleep(30);
+    await waitFor(() => decision(s) === 'completed');
     s.pv.stop();
     assert.deepEqual(s.backend.commands, ['Off 6']);
     assert.equal(decision(s), 'completed');
@@ -182,7 +182,7 @@ test('a short SuspendedEV does not end a scheduled charge', async () => {
     await sleep(40);
     assert.equal(adapter.states['automation.schedule.charging'], true);
     await schedule.onStatus(REF, 'SuspendedEV');
-    await sleep(40);
+    await waitFor(() => adapter.states['automation.schedule.lastAction'] === 'completed_by_vehicle');
     schedule.stop();
     assert.equal(adapter.states['automation.schedule.charging'], false);
     assert.equal(adapter.states['automation.schedule.lastAction'], 'completed_by_vehicle');

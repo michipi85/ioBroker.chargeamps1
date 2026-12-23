@@ -11,6 +11,14 @@ const { native } = JSON.parse(readFileSync(join(process.cwd(), 'io-package.json'
 
 export const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
+/** Waits for a result instead of a fixed time, because timers are inaccurate, especially on Windows. */
+export async function waitFor(condition: () => boolean, timeoutMs = 2000): Promise<void> {
+    const end = Date.now() + timeoutMs;
+    while (!condition() && Date.now() < end) {
+        await sleep(2);
+    }
+}
+
 /** Adapter with states and objects in memory. */
 export class FakeAdapter {
     public readonly namespace = 'chargeamps1.0';
