@@ -138,6 +138,8 @@
     "scheduleConnectorId": 1,
     "scheduleTime": "02:00",
     "scheduleCurrent": 16,
+    "scheduleDurationMinutes": 0,
+    "scheduleEndTime": "",
     "scheduleMonday": true,
     "scheduleTuesday": false,
     "scheduleWednesday": false,

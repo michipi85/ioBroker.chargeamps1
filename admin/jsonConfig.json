@@ -384,6 +384,30 @@
           "lg": 3,
           "xl": 3
         },
+        "scheduleDurationMinutes": {
+          "type": "number",
+          "label": "Schedule duration in minutes",
+          "help": "Maximum charging duration from start, in minutes. Set 0 to disable.",
+          "min": 0,
+          "max": 10080,
+          "step": 1,
+          "newLine": true,
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 3,
+          "xl": 3
+        },
+        "scheduleEndTime": {
+          "type": "text",
+          "label": "Schedule end time",
+          "help": "Latest local end time in HH:mm. If earlier than start, the next day is used.",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 3,
+          "xl": 3
+        },
         "scheduleMonday": {
           "type": "checkbox",
           "label": "Monday",

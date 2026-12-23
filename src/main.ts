@@ -10,6 +10,7 @@ import {
   Measurement,
 } from "./chargeamps-api";
 import { OcppClientConnection, OcppServer } from "./ocpp-server";
+import { scheduledChargeStopAt } from "./schedule";
 
 const DIMMER_VALUES = ["off", "low", "medium", "high"];
 
@@ -37,6 +38,8 @@ class ChargeampsHalo extends Adapter {
   private pvStopTimer: ioBroker.Timeout | undefined;
   private pvCompletionTimer: ioBroker.Timeout | undefined;
   private scheduleTimer: ioBroker.Timeout | undefined;
+  private scheduleStopTimer: ioBroker.Timeout | undefined;
+  private scheduleChargeActive = false;
   private readonly chargePointIds = new Map<string, string>();
   private readonly connectorIds = new Map<string, ConnectorRef>();
   private chargePointSettings = new Map<string, ChargePointSettings>();
@@ -63,6 +66,7 @@ class ChargeampsHalo extends Adapter {
     await this.ensureBaseObjects();
     await this.deleteObsoleteSessionObjects();
     await this.setState("info.connection", false, true);
+    this.scheduleChargeActive = Boolean((await this.getStateAsync("automation.schedule.charging"))?.val);
     const scheduleEnabled = Boolean(this.config.scheduleAutomationEnabled);
     await this.setState("automation.pv.enabled", Boolean(this.config.pvAutomationEnabled) && !scheduleEnabled, true);
     await this.setState("automation.schedule.enabled", scheduleEnabled, true);
@@ -101,6 +105,7 @@ class ChargeampsHalo extends Adapter {
       }
       this.clearPvTimers();
       this.clearScheduleTimer();
+      this.clearScheduleStopTimer();
       void this.ocppServer?.close();
       void this.setState("info.connection", false, true);
       callback();
@@ -214,6 +219,10 @@ class ChargeampsHalo extends Adapter {
         await this.setStateChangedAsync(`${base}.startTime`, connectorStatus.startTime ?? "", true);
         await this.setStateChangedAsync(`${base}.endTime`, connectorStatus.endTime ?? "", true);
         await this.updateMeasurements(`${base}.measurements`, connectorStatus.measurements || []);
+        await this.handleScheduleConnectorStatus(
+          { chargePointId: chargePoint.id, connectorId: connector.connectorId },
+          connectorStatus.status,
+        );
       }
     }
   }
@@ -366,8 +375,11 @@ class ChargeampsHalo extends Adapter {
     });
     await this.ensureState("automation.schedule.enabled", "Schedule automation enabled", "boolean", "switch", undefined, true);
     await this.ensureState("automation.schedule.active", "Schedule automation active", "boolean", "indicator", undefined, false);
+    await this.ensureState("automation.schedule.charging", "Scheduled charging active", "boolean", "indicator", undefined, false);
     await this.ensureState("automation.schedule.nextRun", "Next run", "string", "date", undefined, false);
     await this.ensureState("automation.schedule.lastRun", "Last run", "string", "date", undefined, false);
+    await this.ensureState("automation.schedule.stopAt", "Scheduled stop at", "string", "date", undefined, false);
+    await this.ensureState("automation.schedule.stopPending", "Scheduled stop pending", "boolean", "indicator", undefined, false);
     await this.ensureState("automation.schedule.lastAction", "Last action", "string", "text", undefined, false);
   }
 
@@ -763,6 +775,7 @@ class ChargeampsHalo extends Adapter {
       await this.setStateChangedAsync("automation.schedule.lastRun", formatDateTimeKey(now), true);
       if (started) {
         await this.setStateChangedAsync("automation.schedule.lastAction", `${I18n.t("Scheduled charge started")} (${current} A)`, true);
+        await this.activateScheduledCharge(ref, now);
       }
       await this.poll();
     } catch (error) {
@@ -771,6 +784,103 @@ class ChargeampsHalo extends Adapter {
     } finally {
       await this.scheduleNextScheduledCharge();
     }
+  }
+
+  private async activateScheduledCharge(ref: ConnectorRef, startedAt: Date): Promise<void> {
+    this.scheduleChargeActive = true;
+    const configuredEndTime = this.config.scheduleEndTime?.trim();
+    if (configuredEndTime && !parseScheduleTime(configuredEndTime)) {
+      this.log.warn(`Ignoring invalid schedule end time: ${configuredEndTime}`);
+    }
+    const stopAt = scheduledChargeStopAt(
+      startedAt,
+      Number(this.config.scheduleDurationMinutes) || 0,
+      this.config.scheduleEndTime,
+    );
+
+    await this.setStateChangedAsync("automation.schedule.charging", true, true);
+    await this.setStateChangedAsync("automation.schedule.stopAt", stopAt?.toISOString() || "", true);
+    await this.setStateChangedAsync("automation.schedule.stopPending", Boolean(stopAt), true);
+    if (stopAt) {
+      this.armScheduledChargeStop(ref, stopAt);
+      await this.setStateChangedAsync(
+        "automation.schedule.lastAction",
+        `${I18n.t("Scheduled stop planned")}: ${formatDateTimeKey(stopAt)}`,
+        true,
+      );
+    } else {
+      this.clearScheduleStopTimer();
+    }
+  }
+
+  private async handleScheduleConnectorStatus(ref: ConnectorRef, status: string): Promise<void> {
+    const scheduledRef = this.resolveScheduleConnector();
+    if (!scheduledRef || connectorKey(scheduledRef.chargePointId, scheduledRef.connectorId) !== connectorKey(ref.chargePointId, ref.connectorId)) {
+      return;
+    }
+
+    const persistedActive = Boolean((await this.getStateAsync("automation.schedule.charging"))?.val);
+    if (!this.scheduleChargeActive && !persistedActive) {
+      return;
+    }
+    this.scheduleChargeActive = true;
+
+    if (status === "SuspendedEV") {
+      await this.completeScheduledChargeByVehicle();
+      return;
+    }
+
+    if (!this.scheduleStopTimer) {
+      const stopAtState = await this.getStateAsync("automation.schedule.stopAt");
+      const timestamp = typeof stopAtState?.val === "string" ? Date.parse(stopAtState.val) : NaN;
+      if (Number.isFinite(timestamp)) {
+        this.armScheduledChargeStop(ref, new Date(timestamp));
+      }
+    }
+  }
+
+  private armScheduledChargeStop(ref: ConnectorRef, stopAt: Date): void {
+    this.clearScheduleStopTimer();
+    this.scheduleStopTimer = this.setTimeout(() => {
+      this.scheduleStopTimer = undefined;
+      void this.stopScheduledCharge(ref);
+    }, Math.max(1, stopAt.getTime() - Date.now()));
+  }
+
+  private async stopScheduledCharge(ref: ConnectorRef): Promise<void> {
+    if (!this.scheduleChargeActive) {
+      return;
+    }
+    try {
+      const latestStatus = this.connectorStatuses.get(connectorKey(ref.chargePointId, ref.connectorId))?.status;
+      if (latestStatus === "SuspendedEV") {
+        await this.completeScheduledChargeByVehicle();
+        return;
+      }
+      await this.remoteStopConnector(ref);
+      await this.finishScheduledCharge(I18n.t("Scheduled charge stopped automatically"));
+      await this.poll();
+    } catch (error) {
+      this.log.warn(`Scheduled remote stop failed: ${formatError(error)}`);
+      await this.setStateChangedAsync("automation.schedule.lastAction", `error: ${formatError(error)}`, true);
+      this.scheduleStopTimer = this.setTimeout(() => {
+        this.scheduleStopTimer = undefined;
+        void this.stopScheduledCharge(ref);
+      }, 60_000);
+    }
+  }
+
+  private async completeScheduledChargeByVehicle(): Promise<void> {
+    await this.finishScheduledCharge(I18n.t("Scheduled charge completed by vehicle"));
+  }
+
+  private async finishScheduledCharge(lastAction: string): Promise<void> {
+    this.clearScheduleStopTimer();
+    this.scheduleChargeActive = false;
+    await this.setStateChangedAsync("automation.schedule.charging", false, true);
+    await this.setStateChangedAsync("automation.schedule.stopAt", "", true);
+    await this.setStateChangedAsync("automation.schedule.stopPending", false, true);
+    await this.setStateChangedAsync("automation.schedule.lastAction", lastAction, true);
   }
 
   private scheduleWeekdays(): number[] {
@@ -875,6 +985,14 @@ class ChargeampsHalo extends Adapter {
     const ref = this.resolveConnector(relativeId);
     if (ref) {
       await this.remoteStopConnector(ref);
+      const scheduledRef = this.resolveScheduleConnector();
+      if (
+        this.scheduleChargeActive
+        && scheduledRef
+        && connectorKey(scheduledRef.chargePointId, scheduledRef.connectorId) === connectorKey(ref.chargePointId, ref.connectorId)
+      ) {
+        await this.finishScheduledCharge(I18n.t("Scheduled charge stopped manually"));
+      }
       await this.setStateAsync("automation.pv.enabled", false, true);
       await this.disablePvAutomation(I18n.t("PV automation disabled by manual remote stop"));
     }
@@ -1328,6 +1446,13 @@ class ChargeampsHalo extends Adapter {
     }
   }
 
+  private clearScheduleStopTimer(): void {
+    if (this.scheduleStopTimer) {
+      this.clearTimeout(this.scheduleStopTimer);
+      this.scheduleStopTimer = undefined;
+    }
+  }
+
   private clearPvStartTimer(): void {
     if (this.pvStartTimer) {
       this.clearTimeout(this.pvStartTimer);
@@ -1559,6 +1684,7 @@ class ChargeampsHalo extends Adapter {
     const id = objectId(String(connectorId));
     await this.setStateChangedAsync(`chargepoints.${cpId}.status`, status, true);
     await this.setStateChangedAsync(`chargepoints.${cpId}.connectors.${id}.status.status`, status, true);
+    await this.handleScheduleConnectorStatus({ chargePointId, connectorId }, status);
     await this.evaluatePvAutomation("OCPP status notification");
   }
 

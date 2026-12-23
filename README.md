@@ -64,7 +64,7 @@ When charging reaches `SuspendedEV` without a preceding automatic PV stop, the a
 
 The schedule automation is optional and disabled by default. Configure the target connector, time, weekdays and charging current in the adapter settings. Enable or disable the runtime schedule with `automation.schedule.enabled`. Enabling the schedule disables `automation.pv.enabled`; PV automation cannot be enabled while the schedule is active.
 
-At the configured local time on the selected weekdays, the adapter sets `settings.maxCurrent`, switches the connector to `On` and sends `remoteStart`. RFID must be configured for the scheduled `remoteStart`, just like for PV automation.
+At the configured local time on the selected weekdays, the adapter sets `settings.maxCurrent`, switches the connector to `On` and sends `remoteStart`. RFID must be configured for the scheduled `remoteStart`, just like for PV automation. An optional duration in minutes and/or a fixed end time can stop the charge; if both are set, the earlier end is used. A `SuspendedEV` status is treated as the vehicle having reached its charge target and ends the scheduled session early. The selected end time is on the next day when it is earlier than or equal to the start time.
 
 ## Funktion
 
@@ -107,13 +107,13 @@ The existing `chargepoints.*` data points are kept. OCPP status notifications, t
 - automation.pv.completionPending
 - automation.schedule.enabled
 - automation.schedule.active
+- automation.schedule.charging
 - automation.schedule.nextRun
 - automation.schedule.lastRun
+- automation.schedule.stopAt
+- automation.schedule.stopPending
 - automation.schedule.lastAction
 
-## ToDo
-
-- improve schedule handling with stop times if needed
 
 ## Changelog
 
@@ -130,6 +130,7 @@ The existing `chargepoints.*` data points are kept. OCPP status notifications, t
 - Restore OCPP transaction IDs for active charging-profile changes
 - Synchronize OCPP default and active charging profiles when changing current
 - Skip OCPP remote starts while the connector is already charging
+- Add duration and fixed end-time limits to scheduled charging
 
 ### 1.1.1 (2026-11-08)
 

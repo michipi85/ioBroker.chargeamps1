@@ -35,6 +35,8 @@ declare global {
       scheduleConnectorId: number;
       scheduleTime: string;
       scheduleCurrent: number;
+      scheduleDurationMinutes: number;
+      scheduleEndTime: string;
       scheduleMonday: boolean;
       scheduleTuesday: boolean;
       scheduleWednesday: boolean;
