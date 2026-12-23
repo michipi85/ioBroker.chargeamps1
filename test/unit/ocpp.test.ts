@@ -44,7 +44,10 @@ class ChargePointSimulator {
                 Payload,
             ];
             if (type === 3) {
-                this.waiting.get(id)?.(action as Payload);
+                const resolve = this.waiting.get(id);
+                if (typeof resolve === 'function') {
+                    resolve(action as Payload);
+                }
             } else if (type === 2) {
                 this.received.push([action as string, payload]);
                 ws.send(JSON.stringify([3, id, { status: 'Accepted' }]));
