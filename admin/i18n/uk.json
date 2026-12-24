@@ -29,6 +29,7 @@
     "Hex": "Hex",
     "If, after the pause, no surplus is generated until sunset, the wallbox is put into standby mode.": "Якщо після паузи не утворюється надлишок до заходу сонця, Wallbox переходить у режим очікування.",
     "Latest local end time in HH:mm. If earlier than start, the next day is used.": "Крайній місцевий час завершення у форматі HH:mm. Якщо він раніше початку, використовується наступний день.",
+    "Leave empty to allow all. The first tag is also used to start charging from ioBroker.": "Залиште порожнім, щоб дозволити всі. Перша мітка також використовується для запуску заряджання з ioBroker.",
     "Listen on IP address": "Прослуховувати IP-адресу",
     "Local OCPP 1.6J": "Локальний OCPP 1.6J",
     "Maximum age of the grid power value in seconds": "Максимальний вік значення потужності мережі в секундах",

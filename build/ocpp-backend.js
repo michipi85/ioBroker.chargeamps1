@@ -17,16 +17,17 @@ class OcppBackend {
     listenTimer;
     statusTimers = new Map();
     allowedIdTags;
+    /** Tag used for remote starts */
+    idTag;
     lastTransactionId = 0;
     stopped = false;
     constructor(adapter, wallbox, events) {
         this.adapter = adapter;
         this.wallbox = wallbox;
         this.events = events;
-        this.allowedIdTags = new Set((0, utils_1.parseList)(adapter.config.ocppAllowedIdTags).map(tag => tag.toLowerCase()));
-        if (this.allowedIdTags.size) {
-            this.allowedIdTags.add(this.idTag().toLowerCase());
-        }
+        const idTags = (0, utils_1.parseList)(adapter.config.ocppAllowedIdTags);
+        this.allowedIdTags = new Set(idTags.map(tag => tag.toLowerCase()));
+        this.idTag = idTags[0] || DEFAULT_ID_TAG;
     }
     async start() {
         const { config, log } = this.adapter;
@@ -87,11 +88,11 @@ class OcppBackend {
         try {
             await this.command(ref.chargePointId, 'RemoteStartTransaction', {
                 connectorId: ref.connectorId,
-                idTag: this.idTag(),
+                idTag: this.idTag,
             });
         }
         catch (error) {
-            const source = this.adapter.config.rfid ? 'configured RFID' : 'default idTag';
+            const source = this.allowedIdTags.size ? 'first allowed RFID tag' : 'default idTag';
             throw new Error(`${(0, utils_1.formatError)(error)} (connector status: ${status}, ${source})`);
         }
         return 'started';
@@ -105,9 +106,6 @@ class OcppBackend {
     }
     async reboot(chargePointId) {
         await this.command(chargePointId, 'Reset', { type: 'Soft' });
-    }
-    idTag() {
-        return this.adapter.config.rfid || DEFAULT_ID_TAG;
     }
     async listen() {
         const { config, log } = this.adapter;

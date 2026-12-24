@@ -45,7 +45,7 @@ New values are fetched every 60 seconds. You can change this with **Poll interva
 2. Enter this address as OCPP server in the configuration of your wallbox: `ws://<IP address of ioBroker>:9220/<name of the wallbox>`. You can choose the name, for example `garage`.
 3. After the wallbox has connected, it appears in the object tree under `chargepoints`.
 
-By default, every device in your network may connect as a wallbox and every RFID card may charge. To restrict this, fill in **Allowed charge point IDs** (the name from step 2) and **Allowed RFID tags**. You can also set a password. The user name is then the name of the wallbox.
+By default, every device in your network may connect as a wallbox and every RFID card may charge. To restrict this, fill in **Allowed charge point IDs** (the name from step 2) and **Allowed RFID tags**. Press Enter after each tag. The first tag is also used when ioBroker starts charging. You can also set a password. The user name is then the name of the wallbox.
 
 The light settings, the RFID lock and the cable lock can only be changed through the cloud.
 

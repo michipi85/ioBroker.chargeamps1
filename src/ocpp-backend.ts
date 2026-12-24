@@ -22,6 +22,8 @@ export class OcppBackend implements Backend {
     private listenTimer: ioBroker.Timeout | undefined;
     private readonly statusTimers = new Map<string, ioBroker.Timeout | undefined>();
     private readonly allowedIdTags: Set<string>;
+    /** Tag used for remote starts */
+    private readonly idTag: string;
     private lastTransactionId = 0;
     private stopped = false;
 
@@ -30,10 +32,9 @@ export class OcppBackend implements Backend {
         private readonly wallbox: Wallbox,
         private readonly events: OcppEvents,
     ) {
-        this.allowedIdTags = new Set(parseList(adapter.config.ocppAllowedIdTags).map(tag => tag.toLowerCase()));
-        if (this.allowedIdTags.size) {
-            this.allowedIdTags.add(this.idTag().toLowerCase());
-        }
+        const idTags = parseList(adapter.config.ocppAllowedIdTags);
+        this.allowedIdTags = new Set(idTags.map(tag => tag.toLowerCase()));
+        this.idTag = idTags[0] || DEFAULT_ID_TAG;
     }
 
     public async start(): Promise<void> {
@@ -111,10 +112,10 @@ export class OcppBackend implements Backend {
         try {
             await this.command(ref.chargePointId, 'RemoteStartTransaction', {
                 connectorId: ref.connectorId,
-                idTag: this.idTag(),
+                idTag: this.idTag,
             });
         } catch (error) {
-            const source = this.adapter.config.rfid ? 'configured RFID' : 'default idTag';
+            const source = this.allowedIdTags.size ? 'first allowed RFID tag' : 'default idTag';
             throw new Error(`${formatError(error)} (connector status: ${status}, ${source})`);
         }
         return 'started';
@@ -130,10 +131,6 @@ export class OcppBackend implements Backend {
 
     public async reboot(chargePointId: string): Promise<void> {
         await this.command(chargePointId, 'Reset', { type: 'Soft' });
-    }
-
-    private idTag(): string {
-        return this.adapter.config.rfid || DEFAULT_ID_TAG;
     }
 
     private async listen(): Promise<void> {

@@ -99,8 +99,9 @@ test('restricts charge points, passwords and RFID tags', async () => {
         bind: '127.0.0.1',
         ocppAllowedChargePoints: 'CP1, CP2',
         ocppPassword: 'secret',
-        ocppAllowedIdTags: 'AABB',
-        rfid: 'ccdd',
+        ocppAllowedIdTags: 'AABB, ccdd',
+        // Only used by the cloud
+        rfid: 'EEFF',
     });
     const { backend } = await startBackend(adapter);
     await assert.rejects(ChargePointSimulator.connect(port, 'OTHER', 'OTHER:secret'), /404/);
@@ -112,6 +113,10 @@ test('restricts charge points, passwords and RFID tags', async () => {
     assert.equal(await authorize('aabb'), 'Accepted');
     assert.equal(await authorize('CCDD'), 'Accepted');
     assert.equal(await authorize('FREMD'), 'Invalid');
+    assert.equal(await authorize('EEFF'), 'Invalid');
+    await cp.call('StatusNotification', { connectorId: 1, status: 'Preparing', errorCode: 'NoError' });
+    await backend.remoteStart(REF);
+    assert.deepEqual(cp.received.at(-1), ['RemoteStartTransaction', { connectorId: 1, idTag: 'AABB' }]);
     await backend.stop();
 });
 

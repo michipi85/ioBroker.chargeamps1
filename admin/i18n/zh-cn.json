@@ -29,6 +29,7 @@
     "Hex": "Hex",
     "If, after the pause, no surplus is generated until sunset, the wallbox is put into standby mode.": "如果在暂停后直到日落之前都没有产生剩余，则壁箱将进入待机模式。",
     "Latest local end time in HH:mm. If earlier than start, the next day is used.": "最晚本地结束时间，格式 HH:mm。如果早于开始时间，则使用次日。",
+    "Leave empty to allow all. The first tag is also used to start charging from ioBroker.": "留空表示全部允许。第一个标签也用于从 ioBroker 启动充电。",
     "Listen on IP address": "监听 IP 地址",
     "Local OCPP 1.6J": "本地 OCPP 1.6J",
     "Maximum age of the grid power value in seconds": "电网功率值的最长有效时间（秒）",
