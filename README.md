@@ -147,8 +147,7 @@ PV automation and schedule cannot run at the same time. The schedule has priorit
 | `error`                         | See the log                                   |
 
 ## Changelog
-
-### **WORK IN PROGRESS**
+### 2.0.0 (2026-12-24)
 
 - **Breaking:** Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer are required
 - **Breaking:** `decision` and `lastAction` of the automations contain fixed codes instead of translated texts
@@ -176,6 +175,7 @@ PV automation and schedule cannot run at the same time. The schedule has priorit
 - fix ESLint config dependency for CI
 - improve PV pause handling after automatic remoteStop
 - handle Finishing at sunset during PV automation
+
 
 Older entries: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

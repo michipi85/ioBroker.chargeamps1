@@ -1,194 +1,207 @@
 {
-    "common": {
-        "name": "chargeamps1",
-        "version": "1.1.1",
-        "news": {
-            "1.1.1": {
-                "en": "Minor update with bug fixes and improvements.",
-                "de": "Kleine Aktualisierung mit Bugfixes und Verbesserungen.",
-                "ru": "Малое обновление с исправлениями ошибок и улучшениями.",
-                "pt": "Pequena atualização com correções de bugs e melhorias.",
-                "nl": "Kleine update met bugfixes en verbeteringen.",
-                "fr": "Mise à jour mineure avec corrections de bugs et améliorations.",
-                "it": "Aggiornamento minore con correzioni di bug e miglioramenti.",
-                "es": "Actualización menor con correcciones de errores y mejoras.",
-                "pl": "Drobna aktualizacja z poprawkami błędów i ulepszeniami.",
-                "uk": "Незначне оновлення з виправленнями помилок і покращеннями.",
-                "zh-cn": "包含错误修复和改进的小更新。"
-            },
-            "1.1.0": {
-                "en": "Local connection via OCPP 1.6J added.",
-                "de": "Lokale Verbindung über OCPP 1.6J hinzugefügt.",
-                "ru": "Добавлено локальное подключение через OCPP 1.6J.",
-                "pt": "Adicionada ligação local via OCPP 1.6J.",
-                "nl": "Lokale verbinding via OCPP 1.6J toegevoegd.",
-                "fr": "Ajout de la connexion locale via OCPP 1.6J.",
-                "it": "Aggiunta la connessione locale tramite OCPP 1.6J.",
-                "es": "Añadida la conexión local mediante OCPP 1.6J.",
-                "pl": "Dodano połączenie lokalne przez OCPP 1.6J.",
-                "uk": "Додано локальне підключення через OCPP 1.6J.",
-                "zh-cn": "新增通过 OCPP 1.6J 的本地连接。"
-            },
-            "1.0.0": {
-                "en": "Major release with new features and improvements.",
-                "de": "Hauptrelease mit neuen Funktionen und Verbesserungen.",
-                "ru": "Главный выпуск с новыми функциями и улучшениями.",
-                "pt": "Versão principal com novas funcionalidades e melhorias.",
-                "nl": "Grote release met nieuwe functies en verbeteringen.",
-                "fr": "Version majeure avec de nouvelles fonctionnalités et améliorations.",
-                "it": "Versione principale con nuove funzionalità e miglioramenti.",
-                "es": "Versión principal con nuevas funciones y mejoras.",
-                "pl": "Główna aktualizacja z nowymi funkcjami i poprawami.",
-                "uk": "Головне оновлення з новими функціями та покращеннями.",
-                "zh-cn": "主要更新，包含新功能和改进。"
-            }
-        },
-        "titleLang": {
-            "en": "ChargeAmps",
-            "de": "ChargeAmps",
-            "ru": "ChargeAmps",
-            "pt": "ChargeAmps",
-            "nl": "ChargeAmps",
-            "fr": "ChargeAmps",
-            "it": "ChargeAmps",
-            "es": "ChargeAmps",
-            "pl": "ChargeAmps",
-            "uk": "ChargeAmps",
-            "zh-cn": "ChargeAmps"
-        },
-        "desc": {
-            "en": "Control Charge Amps wallboxes via cloud or OCPP",
-            "de": "Charge Amps Wallboxen über Cloud oder OCPP steuern",
-            "ru": "Управление зарядными станциями Charge Amps через облако или OCPP",
-            "pt": "Controlar wallboxes Charge Amps através da nuvem ou OCPP",
-            "nl": "Charge Amps-wallboxen bedienen via cloud of OCPP",
-            "fr": "Contrôler les bornes Charge Amps via le cloud ou OCPP",
-            "it": "Controllare le wallbox Charge Amps tramite cloud o OCPP",
-            "es": "Controlar wallboxes Charge Amps mediante la nube u OCPP",
-            "pl": "Sterowanie wallboxami Charge Amps przez chmurę lub OCPP",
-            "uk": "Керування зарядними станціями Charge Amps через хмару або OCPP",
-            "zh-cn": "通过云端或 OCPP 控制 Charge Amps 充电桩"
-        },
-        "authors": [
-            "michipi85 <sammer.michael.ms@gmail.com>"
-        ],
-        "keywords": [
-            "charge amps",
-            "wallbox",
-            "halo",
-            "ocpp",
-            "pv"
-        ],
-        "licenseInformation": {
-            "type": "free",
-            "license": "MIT"
-        },
-        "platform": "Javascript/Node.js",
-        "icon": "chargeamps.png",
-        "enabled": false,
-        "extIcon": "https://raw.githubusercontent.com/michipi85/ioBroker.chargeamps1/main/admin/chargeamps.png",
-        "readme": "https://github.com/michipi85/ioBroker.chargeamps1/blob/main/README.md",
-        "loglevel": "info",
-        "tier": 3,
-        "mode": "daemon",
-        "type": "vehicle",
-        "compact": true,
-        "connectionType": "cloud",
-        "dataSource": "poll",
-        "adminUI": {
-            "config": "json"
-        },
-        "dependencies": [
-            {
-                "js-controller": ">=6.0.11"
-            }
-        ],
-        "globalDependencies": [
-            {
-                "admin": ">=7.6.20"
-            }
-        ]
+  "common": {
+    "name": "chargeamps1",
+    "version": "2.0.0",
+    "news": {
+      "2.0.0": {
+        "en": "**Breaking:** Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer are required\n**Breaking:** `decision` and `lastAction` of the automations contain fixed codes instead of translated texts\nLocal control via OCPP 1.6J without the cloud, optionally restricted by charge point ID, password and RFID tag\nPV automation regulates more steadily and pauses charging if the grid power value is missing or outdated\nScheduled charging can be limited by duration and end time\nMore stable connections, checked setting values and far fewer write operations\nClearer settings page and rewritten README",
+        "de": "**Breaking: ** Node.js 22, js-controller 6.0.11 und admin 7.6.20 oder neuer sind nötig\n**Branding: ** Die Automationen Decision und LastAction enthalten feste Codes statt übersetzter Texte\nLokale Steuerung über OCPP 1.6J ohne Cloud, optional mit Ladepunkt-ID, Passwort und RFID-Tag\nDie PV-Automation regelt stetiger und pausiert den Ladevorgang, wenn der Netzwert fehlt oder veraltet ist\nZeitlich begrenzter Ladevorgang nach Dauer und Endzeit\nStabilere Verbindungen, geprüfte Werte und viel weniger Schreibvorgänge\nKlarere Einstellungen-Seite und neue README",
+        "ru": "**Срочно: ** Требуются Node.js 22, js-контроллер 6.0.11 и admin 7.6.20 или новее\n**Срочно: ** `decision` и `lastAction` автоматизаций содержат фиксированные коды вместо переведенных текстов\nЛокальное управление через OCPP 1.6J без использования облака, опционально ограниченное идентификатором точки зарядки, паролем и меткой RFID\nФотоэлектрическая автоматика регулирует более стабильно и приостанавливает зарядку, если значение мощности сети отсутствует или устарело\nЗапланированная зарядка может быть ограничена продолжительностью и временем окончания\nБолее стабильные соединения, проверенные значения настроек и гораздо меньшее количество операций записи\nБолее понятная страница настроек и переписанный README",
+        "pt": "**Breve: ** Requer Node.js 22, js-controller 6.0.11 e admin 7.6.20 ou superior\n**Breve: ** `decisão` e `lastAction` das automações contêm códigos fixos em vez de textos traduzidos\nControle local via OCPP 1.6J sem a nuvem, opcionalmente restrito por ID do ponto de carga, senha e tag RFID\nA automação fotovoltaica regula com mais firmeza e pausa o carregamento em caso de perda ou atraso\nA cobrança programada pode ser limitada por duração e fim\nConexões mais estáveis, valores verificados e menos operações de gravação\nConfigurações mais claras e README reescrito",
+        "nl": "**Brekend: ** Node.js 22, js-controller 6.0.11 en admin 7.6.20 of nieuwer zijn vereist\n**Brekend: ** `beslissing` en `LastAction` van de automatiseringen bevatten vaste codes in plaats van vertaalde teksten\nLokale bediening via OCPP 1.6J zonder de cloud, optioneel beperkt door laadpunt-ID, wachtwoord en RFID-tag\nDe PV-automatisering reguleert stabieler en pauzeert het opladen als de stroomwaarde van het net ontbreekt of verouderd is\nGepland opladen kan worden beperkt op basis van de duur en de eindtijd\nStabielere verbindingen, gecontroleerde instelwaarden en veel minder schrijfbewerkingen\nDuidelijkere pagina met instellingen en herschreven README",
+        "fr": "**Breaking :** Node.js 22, js-controller 6.0.11 et admin 7.6.20 ou plus sont requis\n**Rupture :** « decision » et « LastAction » des automatisations contiennent des codes fixes au lieu de textes traduits\nContrôle local via OCPP 1.6J sans le cloud, limité au choix par identifiant de borne, mot de passe et tag RFID\nL'automatisation PV régule plus régulièrement et interrompt la charge si la valeur du réseau est absente ou périmée\nLa recharge programmée peut être limitée par la durée et la fin\nConnexions plus stables, réglages vérifiés et beaucoup moins d'écritures\nPage de réglages plus claire et README réécrit",
+        "it": "**Rottura: ** Node.js 22, js-controller 6.0.11 e admin 7.6.20 o più recenti\n**Rottura: ** `decision` e `lastAction` delle automazioni contengono codici fissi anziché testi tradotti\nControllo locale tramite OCPP 1.6J senza cloud, opzionale con ID punto di ricarica, password e tag RFID\nL'automazione fotovoltaica regola più stabilmente e sospende la ricarica se la rete manca o è obsoleta\nLa ricarica programmata può essere limitata da durata e fine\nConnessioni più stabili, valori controllati e molte meno scritture\nImpostazioni più chiare e README riscritto",
+        "es": "**Última hora: ** Se necesitan Node.js 22, js-controller 6.0.11 y admin 7.6.20 o superior\n**Última hora: ** La decisión y la última acción de los automatismos contienen códigos fijos en lugar de textos traducidos\nControl local mediante OCPP 1.6J sin nube, limitado opcionalmente por el ID de punto de carga, la contraseña y la etiqueta RFID\nLa automatización fotovoltaica regula de forma más constante y detiene la carga si falta el valor de la red o está anticuado\nLa carga programada se puede limitar por duración y hora de fin\nConexiones más estables, valores de ajuste comprobados y menos operaciones de escritura\nPágina de ajustes más clara y README reescrito",
+        "pl": "**Przerwanie: ** Wymagane są Node.js 22, js-controller 6.0.11 i admin 7.6.20 lub nowszy\n**Przerwanie: ** „decyzja” i „LastAction” automatyzacji zawierają stałe kody zamiast przetłumaczonych tekstów\nSterowanie lokalne przez OCPP 1.6J bez chmury, opcjonalnie ograniczone identyfikatorem punktu ładowania, hasłem i znacznikiem RFID\nAutomatyzacja fotowoltaiczna reguluje się bardziej stabilnie i wstrzymuje ładowanie, jeśli brakuje wartości mocy sieci lub jest przestarzała\nZaplanowane ładowanie może być ograniczone przez czas trwania i czas zakończenia\nBardziej stabilne połączenia, sprawdzone wartości ustawień i znacznie mniej operacji zapisu\nPrzejrzysta strona ustawień i przepisany README",
+        "uk": "**Порушення: ** Потрібні Node.js 22, js-контролер 6.0.11 та адміністратор 7.6.20 або новіші версії\n**Порушення: ** `рішення` і `lastAction` автоматизацій містять фіксовані коди замість перекладених текстів\nЛокальний контроль за допомогою OCPP 1.6J без хмари, опціонально обмежений ідентифікатором точки зарядки, паролем та тегом RFID\nФотоелектрична автоматизація регулює стабільніше і призупиняє зарядку, якщо значення потужності мережі відсутнє або застаріле\nЗапланована зарядка може бути обмежена тривалістю та часом закінчення\nБільш стабільні з'єднання, перевірені значення налаштувань і набагато менше операцій запису\nБільш зрозуміла сторінка налаштувань і переписаний README",
+        "zh-cn": "**中断：** 需要 Node.js 22、js-controller 6.0.11 和管理员 7.6.20 或更高版本\n**Breaking：** 自动化的 “决定” 和 “LastAction” 包含固定代码，而不是翻译后的文本\n通过不带云的 OCPP 1.6J 进行本地控制，可选择受充电点 ID、密码和 RFID 标签的限制\n光伏自动化的调节更加稳定，如果电网功率值缺失或过期，则会暂停充电\n定期充电可能会受到持续时间和结束时间的限制\n连接更稳定，设置值已检查，写入操作要少得多\n更清晰的设置页面和重写的自述文件"
+      },
+      "1.1.1": {
+        "en": "Minor update with bug fixes and improvements.",
+        "de": "Kleine Aktualisierung mit Bugfixes und Verbesserungen.",
+        "ru": "Малое обновление с исправлениями ошибок и улучшениями.",
+        "pt": "Pequena atualização com correções de bugs e melhorias.",
+        "nl": "Kleine update met bugfixes en verbeteringen.",
+        "fr": "Mise à jour mineure avec corrections de bugs et améliorations.",
+        "it": "Aggiornamento minore con correzioni di bug e miglioramenti.",
+        "es": "Actualización menor con correcciones de errores y mejoras.",
+        "pl": "Drobna aktualizacja z poprawkami błędów i ulepszeniami.",
+        "uk": "Незначне оновлення з виправленнями помилок і покращеннями.",
+        "zh-cn": "包含错误修复和改进的小更新。"
+      },
+      "1.1.0": {
+        "en": "Local connection via OCPP 1.6J added.",
+        "de": "Lokale Verbindung über OCPP 1.6J hinzugefügt.",
+        "ru": "Добавлено локальное подключение через OCPP 1.6J.",
+        "pt": "Adicionada ligação local via OCPP 1.6J.",
+        "nl": "Lokale verbinding via OCPP 1.6J toegevoegd.",
+        "fr": "Ajout de la connexion locale via OCPP 1.6J.",
+        "it": "Aggiunta la connessione locale tramite OCPP 1.6J.",
+        "es": "Añadida la conexión local mediante OCPP 1.6J.",
+        "pl": "Dodano połączenie lokalne przez OCPP 1.6J.",
+        "uk": "Додано локальне підключення через OCPP 1.6J.",
+        "zh-cn": "新增通过 OCPP 1.6J 的本地连接。"
+      },
+      "1.0.0": {
+        "en": "Major release with new features and improvements.",
+        "de": "Hauptrelease mit neuen Funktionen und Verbesserungen.",
+        "ru": "Главный выпуск с новыми функциями и улучшениями.",
+        "pt": "Versão principal com novas funcionalidades e melhorias.",
+        "nl": "Grote release met nieuwe functies en verbeteringen.",
+        "fr": "Version majeure avec de nouvelles fonctionnalités et améliorations.",
+        "it": "Versione principale con nuove funzionalità e miglioramenti.",
+        "es": "Versión principal con nuevas funciones y mejoras.",
+        "pl": "Główna aktualizacja z nowymi funkcjami i poprawami.",
+        "uk": "Головне оновлення з новими функціями та покращеннями.",
+        "zh-cn": "主要更新，包含新功能和改进。"
+      }
     },
-    "encryptedNative": [
-        "password",
-        "apiKey",
-        "ocppPassword"
-    ],
-    "protectedNative": [
-        "password",
-        "apiKey",
-        "ocppPassword"
-    ],
-    "native": {
-        "email": "",
-        "password": "",
-        "apiKey": "",
-        "apiBaseUrl": "https://eapi.charge.space",
-        "pollInterval": 60,
-        "connectionMode": "cloud",
-        "port": 9220,
-        "bind": "0.0.0.0",
-        "ocppPassword": "",
-        "ocppAllowedChargePoints": "",
-        "ocppAllowedIdTags": "",
-        "rfid": "",
-        "rfidFormat": "Hex",
-        "rfidLength": 0,
-        "pvAutomationEnabled": false,
-        "pvChargePointId": "",
-        "pvConnectorId": 1,
-        "pvGridPowerState": "",
-        "pvGridPowerExportIsNegative": true,
-        "pvGridPowerMaxAgeSeconds": 600,
-        "pvBatterySocState": "",
-        "pvMinBatterySoc": 20,
-        "pvMinCurrent": 6,
-        "pvMaxCurrent": 16,
-        "pvVoltage": 230,
-        "pvPhases": 3,
-        "pvStartSurplusOffsetWatts": 200,
-        "pvStopSurplusOffsetWatts": 0,
-        "pvStartDelaySeconds": 120,
-        "pvStopDelaySeconds": 90,
-        "pvCompletionStandbyDelaySeconds": 360,
-        "pvSunsetState": "javascript.0.variables.astro.sunset",
-        "scheduleAutomationEnabled": false,
-        "scheduleChargePointId": "",
-        "scheduleConnectorId": 1,
-        "scheduleTime": "02:00",
-        "scheduleCurrent": 16,
-        "scheduleDurationMinutes": 0,
-        "scheduleEndTime": "",
-        "scheduleMonday": true,
-        "scheduleTuesday": false,
-        "scheduleWednesday": false,
-        "scheduleThursday": true,
-        "scheduleFriday": false,
-        "scheduleSaturday": false,
-        "scheduleSunday": false
+    "titleLang": {
+      "en": "ChargeAmps",
+      "de": "ChargeAmps",
+      "ru": "ChargeAmps",
+      "pt": "ChargeAmps",
+      "nl": "ChargeAmps",
+      "fr": "ChargeAmps",
+      "it": "ChargeAmps",
+      "es": "ChargeAmps",
+      "pl": "ChargeAmps",
+      "uk": "ChargeAmps",
+      "zh-cn": "ChargeAmps"
     },
-    "objects": [],
-    "instanceObjects": [
-        {
-            "_id": "info",
-            "type": "channel",
-            "common": {
-                "name": "Information"
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.connection",
-            "type": "state",
-            "common": {
-                "name": "Connected",
-                "type": "boolean",
-                "role": "indicator.connected",
-                "read": true,
-                "write": false,
-                "def": false
-            },
-            "native": {}
-        }
+    "desc": {
+      "en": "Control Charge Amps wallboxes via cloud or OCPP",
+      "de": "Charge Amps Wallboxen über Cloud oder OCPP steuern",
+      "ru": "Управление зарядными станциями Charge Amps через облако или OCPP",
+      "pt": "Controlar wallboxes Charge Amps através da nuvem ou OCPP",
+      "nl": "Charge Amps-wallboxen bedienen via cloud of OCPP",
+      "fr": "Contrôler les bornes Charge Amps via le cloud ou OCPP",
+      "it": "Controllare le wallbox Charge Amps tramite cloud o OCPP",
+      "es": "Controlar wallboxes Charge Amps mediante la nube u OCPP",
+      "pl": "Sterowanie wallboxami Charge Amps przez chmurę lub OCPP",
+      "uk": "Керування зарядними станціями Charge Amps через хмару або OCPP",
+      "zh-cn": "通过云端或 OCPP 控制 Charge Amps 充电桩"
+    },
+    "authors": [
+      "michipi85 <sammer.michael.ms@gmail.com>"
+    ],
+    "keywords": [
+      "charge amps",
+      "wallbox",
+      "halo",
+      "ocpp",
+      "pv"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "chargeamps.png",
+    "enabled": false,
+    "extIcon": "https://raw.githubusercontent.com/michipi85/ioBroker.chargeamps1/main/admin/chargeamps.png",
+    "readme": "https://github.com/michipi85/ioBroker.chargeamps1/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "vehicle",
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
     ]
+  },
+  "encryptedNative": [
+    "password",
+    "apiKey",
+    "ocppPassword"
+  ],
+  "protectedNative": [
+    "password",
+    "apiKey",
+    "ocppPassword"
+  ],
+  "native": {
+    "email": "",
+    "password": "",
+    "apiKey": "",
+    "apiBaseUrl": "https://eapi.charge.space",
+    "pollInterval": 60,
+    "connectionMode": "cloud",
+    "port": 9220,
+    "bind": "0.0.0.0",
+    "ocppPassword": "",
+    "ocppAllowedChargePoints": "",
+    "ocppAllowedIdTags": "",
+    "rfid": "",
+    "rfidFormat": "Hex",
+    "rfidLength": 0,
+    "pvAutomationEnabled": false,
+    "pvChargePointId": "",
+    "pvConnectorId": 1,
+    "pvGridPowerState": "",
+    "pvGridPowerExportIsNegative": true,
+    "pvGridPowerMaxAgeSeconds": 600,
+    "pvBatterySocState": "",
+    "pvMinBatterySoc": 20,
+    "pvMinCurrent": 6,
+    "pvMaxCurrent": 16,
+    "pvVoltage": 230,
+    "pvPhases": 3,
+    "pvStartSurplusOffsetWatts": 200,
+    "pvStopSurplusOffsetWatts": 0,
+    "pvStartDelaySeconds": 120,
+    "pvStopDelaySeconds": 90,
+    "pvCompletionStandbyDelaySeconds": 360,
+    "pvSunsetState": "javascript.0.variables.astro.sunset",
+    "scheduleAutomationEnabled": false,
+    "scheduleChargePointId": "",
+    "scheduleConnectorId": 1,
+    "scheduleTime": "02:00",
+    "scheduleCurrent": 16,
+    "scheduleDurationMinutes": 0,
+    "scheduleEndTime": "",
+    "scheduleMonday": true,
+    "scheduleTuesday": false,
+    "scheduleWednesday": false,
+    "scheduleThursday": true,
+    "scheduleFriday": false,
+    "scheduleSaturday": false,
+    "scheduleSunday": false
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "name": "Connected",
+        "type": "boolean",
+        "role": "indicator.connected",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
 }
