@@ -78,6 +78,11 @@ test('does not count phases and their total twice', () => {
     };
     assert.equal(chargingPower(status, 16, 690, true), 6900);
     assert.equal(chargingPower(status, 16, 690, false), 16 * 690);
+
+    // Single-phase: the total is the current of the used phase
+    status.measurements[1].current = 0;
+    status.measurements[2].current = 0;
+    assert.equal(chargingPower(status, 16, 230, true), 2300);
 });
 
 test('reaches the possible current without oscillating', async () => {

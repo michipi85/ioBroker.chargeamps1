@@ -5,6 +5,8 @@ exports.applyMeterValues = applyMeterValues;
 const ocpp_server_1 = require("./ocpp-server");
 const utils_1 = require("./utils");
 const DEFAULT_ID_TAG = 'ioBroker';
+/** Lower currents in A are measuring noise of an unused phase */
+const MIN_PHASE_CURRENT = 0.5;
 const LISTEN_RETRY_MS = 60_000;
 /** Time for a charge point to report its status by itself after connecting. */
 const STATUS_REQUEST_DELAY_MS = 10_000;
@@ -417,21 +419,26 @@ function applyMeterValues(status, meterValues) {
             updated.add(`${phase}.${measurand}`);
         }
     }
-    // Total without own values of the charge point: sum of the currents and average of the voltages
+    // Total without own values of the charge point: averages, comparable to the current limit
     const phases = [...measurements.values()].filter(item => /^L[1-3](-N)?$/i.test(item.phase));
     const isUpdated = (measurand) => !updated.has(`total.${measurand}`) && phases.some(item => updated.has(`${item.phase}.${measurand}`));
     const total = measurements.get('total') || { phase: 'total', current: 0, voltage: 0 };
     if (isUpdated('Current.Import')) {
-        total.current = round(phases.reduce((sum, { current }) => sum + current, 0), 3);
+        const currents = phases.map(({ current }) => current);
+        // Phases that a single-phase vehicle does not use would distort the average
+        const used = currents.filter(current => current >= MIN_PHASE_CURRENT);
+        total.current = round(average(used.length ? used : currents), 3);
         measurements.set('total', total);
     }
     if (isUpdated('Voltage')) {
-        const voltages = phases.map(({ voltage }) => voltage).filter(voltage => voltage > 0);
-        total.voltage = round(voltages.reduce((sum, voltage) => sum + voltage, 0) / Math.max(1, voltages.length), 2);
+        total.voltage = round(average(phases.map(({ voltage }) => voltage).filter(voltage => voltage > 0)), 2);
         measurements.set('total', total);
     }
     status.measurements = [...measurements.values()];
     return isMeasured;
+}
+function average(values) {
+    return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 }
 function round(value, digits) {
     return Number(value.toFixed(digits));

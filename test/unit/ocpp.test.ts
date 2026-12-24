@@ -181,14 +181,19 @@ test('updates the total with every message', () => {
     report('Current.Import', [12, 12, 12]);
     // The offered current is a limit and not a measurement
     report('Current.Offered', [], 12);
-    assert.deepEqual(total(), { phase: 'total', current: 36, voltage: 228.85 });
+    assert.deepEqual(total(), { phase: 'total', current: 12, voltage: 228.85 });
 
     report('Voltage', [226.28, 226.67, 225.78]);
     report('Current.Import', [6.033, 5.757, 6.079]);
-    assert.deepEqual(total(), { phase: 'total', current: 17.869, voltage: 226.24 });
+    assert.deepEqual(total(), { phase: 'total', current: 5.956, voltage: 226.24 });
 
-    report('Current.Import', [6, 6, 6], 17.5);
-    assert.deepEqual(total(), { phase: 'total', current: 17.5, voltage: 226.24 });
+    report('Current.Import', [6, 6, 6], 6.5);
+    assert.deepEqual(total(), { phase: 'total', current: 6.5, voltage: 226.24 });
+    // Charging with one or two phases
+    report('Current.Import', [9.993, 0, 0.04]);
+    assert.deepEqual(total(), { phase: 'total', current: 9.993, voltage: 226.24 });
+    report('Current.Import', [10, 9, 0]);
+    assert.deepEqual(total(), { phase: 'total', current: 9.5, voltage: 226.24 });
     report('Current.Import', [0, 0, 0]);
     assert.deepEqual(total(), { phase: 'total', current: 0, voltage: 226.24 });
 });
