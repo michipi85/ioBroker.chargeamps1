@@ -7,7 +7,8 @@
     "items": {
         "tab_1": {
             "type": "panel",
-            "label": "Account settings",
+            "label": "Connection",
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSJjdXJyZW50Q29sb3IiPjxwYXRoIGQ9Ik0xNiA3VjNoLTJ2NGgtNFYzSDh2NEM2LjkgNyA2IDcuOSA2IDl2NS41TDkuNSAxOHYzaDV2LTNsMy41LTMuNVY5YzAtMS4xLS45LTItMi0yeiIvPjwvc3ZnPg==",
             "items": {
                 "connectionMode": {
                     "type": "select",
@@ -26,8 +27,20 @@
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_ocppHeader": {
+                    "type": "header",
+                    "text": "OCPP server",
+                    "size": 4,
+                    "hidden": "data.connectionMode !== 'ocpp'",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "bind": {
                     "type": "ip",
@@ -38,44 +51,56 @@
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "lg": 6,
+                    "xl": 6
                 },
                 "port": {
                     "type": "port",
                     "label": "OCPP server port",
                     "help": "Configure the wallbox to connect to ws://<ioBroker-IP>:<port>/<ChargePointId>.",
-                    "hidden": "data.connectionMode !== 'ocpp'",
                     "min": 1,
                     "max": 65535,
+                    "hidden": "data.connectionMode !== 'ocpp'",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "lg": 6,
+                    "xl": 6
                 },
-                "ocppPassword": {
-                    "type": "password",
-                    "label": "OCPP password (optional)",
-                    "help": "HTTP basic authentication of the wallbox. The user name is the charge point ID.",
+                "_accessHeader": {
+                    "type": "header",
+                    "text": "Access control",
+                    "size": 4,
                     "hidden": "data.connectionMode !== 'ocpp'",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "ocppAllowedChargePoints": {
                     "type": "text",
                     "label": "Allowed charge point IDs",
                     "help": "Separated by commas. Leave empty to allow all.",
                     "hidden": "data.connectionMode !== 'ocpp'",
+                    "newLine": true,
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "lg": 6,
+                    "xl": 6
+                },
+                "ocppPassword": {
+                    "type": "password",
+                    "label": "OCPP password (optional)",
+                    "help": "HTTP basic authentication of the wallbox. The user name is the charge point ID.",
+                    "hidden": "data.connectionMode !== 'ocpp'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
                 "ocppAllowedIdTags": {
                     "type": "chips",
@@ -83,12 +108,24 @@
                     "label": "Allowed RFID tags",
                     "help": "Leave empty to allow all. The first tag is also used to start charging from ioBroker.",
                     "hidden": "data.connectionMode !== 'ocpp'",
+                    "newLine": true,
                     "xs": 12,
                     "sm": 12,
                     "md": 12,
-                    "lg": 8,
-                    "xl": 8,
-                    "newLine": true
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_accountHeader": {
+                    "type": "header",
+                    "text": "Charge Amps account",
+                    "size": 4,
+                    "hidden": "data.connectionMode === 'ocpp'",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "email": {
                     "type": "text",
@@ -97,20 +134,19 @@
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
                 },
                 "password": {
                     "type": "password",
                     "label": "Charge Amps password",
                     "hidden": "data.connectionMode === 'ocpp'",
-                    "newLine": true,
                     "xs": 12,
                     "sm": 12,
-                    "md": 8,
-                    "lg": 3,
-                    "xl": 3
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
                 },
                 "apiKey": {
                     "type": "password",
@@ -118,55 +154,21 @@
                     "hidden": "data.connectionMode === 'ocpp'",
                     "xs": 12,
                     "sm": 12,
-                    "md": 8,
-                    "lg": 3,
-                    "xl": 3
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
                 },
-                "_apiHeader": {
+                "_rfidHeader": {
                     "type": "header",
-                    "text": "Api settings",
+                    "text": "RFID settings (for remote start)",
+                    "size": 4,
                     "hidden": "data.connectionMode === 'ocpp'",
-                    "size": 2,
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
                     "md": 12,
                     "lg": 12,
                     "xl": 12
-                },
-                "apiBaseUrl": {
-                    "type": "text",
-                    "label": "API base URL",
-                    "hidden": "data.connectionMode === 'ocpp'",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 8,
-                    "lg": 3,
-                    "xl": 3
-                },
-                "pollInterval": {
-                    "type": "number",
-                    "label": "Poll interval in seconds",
-                    "hidden": "data.connectionMode === 'ocpp'",
-                    "min": 30,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 8,
-                    "lg": 3,
-                    "xl": 3
-                },
-                "_rfidHeader": {
-                    "type": "header",
-                    "text": "RFID settings (for remote start)",
-                    "size": 2,
-                    "hidden": "data.connectionMode === 'ocpp'",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 8,
-                    "lg": 4,
-                    "xl": 4
                 },
                 "rfid": {
                     "type": "text",
@@ -193,10 +195,9 @@
                         }
                     ],
                     "hidden": "data.connectionMode === 'ocpp'",
-                    "newLine": true,
                     "xs": 12,
                     "sm": 12,
-                    "md": 8,
+                    "md": 6,
                     "lg": 4,
                     "xl": 4
                 },
@@ -208,19 +209,26 @@
                     "hidden": "data.connectionMode === 'ocpp'",
                     "xs": 12,
                     "sm": 12,
-                    "md": 8,
+                    "md": 6,
                     "lg": 4,
                     "xl": 4
-                }
-            }
-        },
-        "tab_2": {
-            "type": "panel",
-            "label": "PV automation",
-            "items": {
-                "pvAutomationEnabled": {
-                    "type": "checkbox",
-                    "label": "Enable PV automation",
+                },
+                "_apiHeader": {
+                    "type": "header",
+                    "text": "Api settings",
+                    "size": 4,
+                    "hidden": "data.connectionMode === 'ocpp'",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "apiBaseUrl": {
+                    "type": "text",
+                    "label": "API base URL",
+                    "hidden": "data.connectionMode === 'ocpp'",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
@@ -228,41 +236,65 @@
                     "lg": 6,
                     "xl": 6
                 },
-                "pvChargePointId": {
-                    "type": "text",
-                    "label": "Charge point ID",
-                    "help": "Optional. Leave empty if this adapter has only one connector.",
+                "pollInterval": {
+                    "type": "number",
+                    "label": "Poll interval in seconds",
+                    "min": 30,
+                    "hidden": "data.connectionMode === 'ocpp'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                }
+            }
+        },
+        "tab_2": {
+            "type": "panel",
+            "label": "PV automation",
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSJjdXJyZW50Q29sb3IiPjxwYXRoIGQ9Ik0xMiA3YTUgNSAwIDEgMCAwIDEwIDUgNSAwIDAgMCAwLTEwek0xMSAxaDJ2NGgtMnpNMTEgMTloMnY0aC0yek0xIDExaDR2Mkgxek0xOSAxMWg0djJoLTR6TTQuMiA1LjYgNS42IDQuMmwyLjggMi44TDcgOC40ek0xNS42IDE3bDEuNC0xLjQgMi44IDIuOC0xLjQgMS40ek00LjIgMTguNCA3IDE1LjYgOC40IDE3bC0yLjggMi44ek0xNS42IDdsMi44LTIuOCAxLjQgMS40TDE3IDguNHoiLz48L3N2Zz4=",
+            "items": {
+                "pvAutomationEnabled": {
+                    "type": "checkbox",
+                    "label": "Enable PV automation",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
-                    "md": 8,
-                    "lg": 4,
-                    "xl": 4
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
-                "pvConnectorId": {
-                    "type": "number",
-                    "label": "Connector ID",
-                    "min": 1,
+                "_pvConflict": {
+                    "type": "infoBox",
+                    "boxType": "warning",
+                    "closeable": false,
+                    "text": "The schedule has priority: PV automation does not run while schedule automation is enabled.",
+                    "hidden": "!data.pvAutomationEnabled || !data.scheduleAutomationEnabled",
+                    "newLine": true,
                     "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_pvGridHeader": {
+                    "type": "header",
+                    "text": "Grid meter",
+                    "size": 4,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "pvGridPowerState": {
                     "type": "objectId",
                     "label": "Grid power state ID in W",
                     "help": "By default negative values mean feed-in/export.",
+                    "hidden": "!data.pvAutomationEnabled",
                     "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 4,
-                    "lg": 4,
-                    "xl": 4
-                },
-                "pvGridPowerExportIsNegative": {
-                    "type": "checkbox",
-                    "label": "Negative grid power means feed-in",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
@@ -274,43 +306,46 @@
                     "label": "Maximum age of the grid power value in seconds",
                     "help": "Charging is paused if the value is older. Set 0 to disable.",
                     "min": 0,
+                    "hidden": "!data.pvAutomationEnabled",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "lg": 6,
+                    "xl": 6
                 },
-                "pvBatterySocState": {
-                    "type": "objectId",
-                    "label": "Battery SOC state ID",
-                    "help": "Optional state with house battery state of charge in percent.",
+                "pvGridPowerExportIsNegative": {
+                    "type": "checkbox",
+                    "label": "Negative grid power means feed-in",
+                    "hidden": "!data.pvAutomationEnabled",
                     "newLine": true,
                     "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 4,
-                    "xl": 4
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
-                "pvMinBatterySoc": {
-                    "type": "number",
-                    "label": "Minimum battery SOC in %",
-                    "min": 0,
-                    "max": 100,
+                "_pvCurrentHeader": {
+                    "type": "header",
+                    "text": "Charging current",
+                    "size": 4,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
                     "xs": 12,
-                    "sm": 6,
-                    "md": 3,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "pvMinCurrent": {
                     "type": "number",
                     "label": "Minimum current in A",
                     "min": 6,
                     "max": 32,
+                    "hidden": "!data.pvAutomationEnabled",
                     "newLine": true,
                     "xs": 12,
-                    "sm": 3,
-                    "md": 3,
+                    "sm": 6,
+                    "md": 6,
                     "lg": 3,
                     "xl": 3
                 },
@@ -319,19 +354,12 @@
                     "label": "Maximum current in A",
                     "min": 6,
                     "max": 32,
+                    "validator": "Number(data.pvMaxCurrent) >= Number(data.pvMinCurrent)",
+                    "validatorErrorText": "The maximum current must not be lower than the minimum current.",
+                    "hidden": "!data.pvAutomationEnabled",
                     "xs": 12,
-                    "sm": 3,
-                    "md": 3,
-                    "lg": 3,
-                    "xl": 3
-                },
-                "pvVoltage": {
-                    "type": "number",
-                    "label": "Voltage per phase",
-                    "min": 1,
-                    "xs": 12,
-                    "sm": 3,
-                    "md": 3,
+                    "sm": 6,
+                    "md": 6,
                     "lg": 3,
                     "xl": 3
                 },
@@ -340,83 +368,197 @@
                     "label": "Number of phases",
                     "min": 1,
                     "max": 3,
+                    "hidden": "!data.pvAutomationEnabled",
                     "xs": 12,
-                    "sm": 3,
-                    "md": 3,
+                    "sm": 6,
+                    "md": 6,
                     "lg": 3,
                     "xl": 3
+                },
+                "pvVoltage": {
+                    "type": "number",
+                    "label": "Voltage per phase",
+                    "min": 1,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 3,
+                    "xl": 3
+                },
+                "_pvStartStopHeader": {
+                    "type": "header",
+                    "text": "Start and stop",
+                    "size": 4,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "pvStartSurplusOffsetWatts": {
                     "type": "number",
                     "label": "Start surplus offset in W",
                     "help": "Added to minimum charging power to calculate the start threshold.",
                     "min": 0,
+                    "hidden": "!data.pvAutomationEnabled",
                     "newLine": true,
                     "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "pvStartDelaySeconds": {
+                    "type": "number",
+                    "label": "Start delay in seconds",
+                    "min": 0,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
                 "pvStopSurplusOffsetWatts": {
                     "type": "number",
                     "label": "Stop surplus offset in W",
                     "help": "Added to minimum charging power to calculate the stop threshold.",
                     "min": 0,
-                    "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
-                },
-                "pvStartDelaySeconds": {
-                    "type": "number",
-                    "label": "Start delay in seconds",
-                    "min": 0,
+                    "hidden": "!data.pvAutomationEnabled",
                     "newLine": true,
                     "xs": 12,
-                    "sm": 3,
-                    "md": 3,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
                 "pvStopDelaySeconds": {
                     "type": "number",
                     "label": "Stop delay in seconds",
                     "min": 0,
+                    "hidden": "!data.pvAutomationEnabled",
                     "xs": 12,
-                    "sm": 3,
-                    "md": 3,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_pvBatteryHeader": {
+                    "type": "header",
+                    "text": "Home battery (optional)",
+                    "size": 4,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "pvBatterySocState": {
+                    "type": "objectId",
+                    "label": "Battery SOC state ID",
+                    "help": "Optional state with house battery state of charge in percent.",
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "pvMinBatterySoc": {
+                    "type": "number",
+                    "label": "Minimum battery SOC in %",
+                    "min": 0,
+                    "max": 100,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_pvStandbyHeader": {
+                    "type": "header",
+                    "text": "Standby after charging",
+                    "size": 4,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "pvSunsetState": {
+                    "type": "objectId",
+                    "label": "Sunset state ID",
+                    "help": "If, after the pause, no surplus is generated until sunset, the wallbox is put into standby mode.",
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
                 "pvCompletionStandbyDelaySeconds": {
                     "type": "number",
                     "label": "Standby delay after charging in seconds",
                     "help": "Time until the wallbox enters standby mode when charging is complete.",
                     "min": 0,
+                    "hidden": "!data.pvAutomationEnabled",
                     "xs": 12,
-                    "sm": 3,
-                    "md": 3,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
-                "pvSunsetState": {
-                    "type": "objectId",
-                    "label": "Sunset state ID",
-                    "help": "If, after the pause, no surplus is generated until sunset, the wallbox is put into standby mode.",
+                "_pvWallboxHeader": {
+                    "type": "header",
+                    "text": "Wallbox selection",
+                    "size": 4,
+                    "hidden": "!data.pvAutomationEnabled",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
-                    "md": 8,
-                    "lg": 4,
-                    "xl": 4
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "pvChargePointId": {
+                    "type": "text",
+                    "label": "Charge point ID",
+                    "help": "Optional. Leave empty if this adapter has only one connector.",
+                    "hidden": "!data.pvAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "pvConnectorId": {
+                    "type": "number",
+                    "label": "Connector ID",
+                    "min": 1,
+                    "hidden": "!data.pvAutomationEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 }
             }
         },
         "tab_3": {
             "type": "panel",
             "label": "Schedule automation",
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSJjdXJyZW50Q29sb3IiPjxwYXRoIGQ9Ik0xMiAyYTEwIDEwIDAgMSAwIDAgMjAgMTAgMTAgMCAwIDAgMC0yMHptMCAxOGE4IDggMCAxIDEgMC0xNiA4IDggMCAwIDEgMCAxNnptLjUtMTNIMTF2Nmw1LjIgMy4yLjgtMS4zLTQuNS0yLjd6Ii8+PC9zdmc+",
             "items": {
                 "scheduleAutomationEnabled": {
                     "type": "checkbox",
@@ -425,82 +567,107 @@
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_scheduleConflict": {
+                    "type": "infoBox",
+                    "boxType": "warning",
+                    "closeable": false,
+                    "text": "The schedule has priority: PV automation does not run while schedule automation is enabled.",
+                    "hidden": "!data.pvAutomationEnabled || !data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_scheduleTimeHeader": {
+                    "type": "header",
+                    "text": "Charging time",
+                    "size": 4,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "scheduleTime": {
+                    "type": "text",
+                    "label": "Start time",
+                    "help": "Time in HH:mm format, for example 22:30.",
+                    "validator": "/^([01]?\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$/.test((data.scheduleTime || '').trim())",
+                    "validatorErrorText": "Please enter the time as HH:mm, for example 22:30.",
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
                     "md": 6,
                     "lg": 6,
                     "xl": 6
                 },
-                "scheduleChargePointId": {
-                    "type": "text",
-                    "label": "Charge point ID",
-                    "help": "Optional. Leave empty if this adapter has only one connector.",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 8,
-                    "lg": 4,
-                    "xl": 4
-                },
-                "scheduleConnectorId": {
-                    "type": "number",
-                    "label": "Connector ID",
-                    "min": 1,
-                    "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
-                },
-                "scheduleTime": {
-                    "type": "text",
-                    "label": "Schedule time",
-                    "help": "Time in HH:mm format, for example 22:30.",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
-                },
                 "scheduleEndTime": {
                     "type": "text",
-                    "label": "Schedule end time",
+                    "label": "End time (optional)",
                     "help": "Latest local end time in HH:mm. If earlier than start, the next day is used.",
+                    "validator": "!(data.scheduleEndTime || '').trim() || /^([01]?\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$/.test((data.scheduleEndTime || '').trim())",
+                    "validatorErrorText": "Please enter the time as HH:mm, for example 22:30.",
+                    "hidden": "!data.scheduleAutomationEnabled",
                     "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
                 "scheduleDurationMinutes": {
                     "type": "number",
-                    "label": "Schedule duration in minutes",
+                    "label": "Maximum duration in minutes",
                     "help": "Maximum charging duration from start, in minutes. Set 0 to disable.",
                     "min": 0,
                     "max": 10080,
                     "step": 1,
+                    "hidden": "!data.scheduleAutomationEnabled",
                     "newLine": true,
                     "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 },
                 "scheduleCurrent": {
                     "type": "number",
-                    "label": "Schedule current in A",
+                    "label": "Charging current in A",
                     "min": 6,
                     "max": 32,
+                    "hidden": "!data.scheduleAutomationEnabled",
                     "xs": 12,
-                    "sm": 4,
-                    "md": 4,
-                    "lg": 3,
-                    "xl": 3
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "_scheduleDaysHeader": {
+                    "type": "header",
+                    "text": "Weekdays",
+                    "size": 4,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "scheduleMonday": {
                     "type": "checkbox",
                     "label": "Monday",
+                    "hidden": "!data.scheduleAutomationEnabled",
                     "newLine": true,
-                    "xs": 12,
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
@@ -509,7 +676,8 @@
                 "scheduleTuesday": {
                     "type": "checkbox",
                     "label": "Tuesday",
-                    "xs": 12,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
@@ -518,7 +686,8 @@
                 "scheduleWednesday": {
                     "type": "checkbox",
                     "label": "Wednesday",
-                    "xs": 12,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
@@ -527,7 +696,8 @@
                 "scheduleThursday": {
                     "type": "checkbox",
                     "label": "Thursday",
-                    "xs": 12,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
@@ -536,7 +706,8 @@
                 "scheduleFriday": {
                     "type": "checkbox",
                     "label": "Friday",
-                    "xs": 12,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
@@ -545,7 +716,8 @@
                 "scheduleSaturday": {
                     "type": "checkbox",
                     "label": "Saturday",
-                    "xs": 12,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
@@ -554,11 +726,47 @@
                 "scheduleSunday": {
                     "type": "checkbox",
                     "label": "Sunday",
-                    "xs": 12,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 6,
                     "sm": 3,
                     "md": 3,
                     "lg": 3,
                     "xl": 3
+                },
+                "_scheduleWallboxHeader": {
+                    "type": "header",
+                    "text": "Wallbox selection",
+                    "size": 4,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "scheduleChargePointId": {
+                    "type": "text",
+                    "label": "Charge point ID",
+                    "help": "Optional. Leave empty if this adapter has only one connector.",
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "scheduleConnectorId": {
+                    "type": "number",
+                    "label": "Connector ID",
+                    "min": 1,
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
                 }
             }
         }

@@ -28,7 +28,7 @@ This adapter connects [Charge Amps](https://www.chargeamps.com/) Halo wallboxes 
 
 ## Getting started
 
-Install the adapter, create an instance and open its settings. Choose one of the two connection modes on the tab **Account settings**.
+Install the adapter, create an instance and open its settings. Choose one of the two connection modes on the tab **Connection**.
 
 ### Option 1: Charge Amps cloud
 
@@ -156,7 +156,7 @@ PV automation and schedule cannot run at the same time. The schedule has priorit
 - PV automation regulates more steadily and pauses charging if the grid power value is missing or outdated
 - Scheduled charging can be limited by duration and end time
 - More stable connections, checked setting values and far fewer write operations
-- README Rewritten
+- Clearer settings page and rewritten README
 
 ### 1.1.1 (2026-11-08)
 
