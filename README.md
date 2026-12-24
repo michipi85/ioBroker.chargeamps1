@@ -68,7 +68,7 @@ You find these data points under `chargepoints.<wallbox>.connectors.<number>`:
 | `status.dailyConsumptionKwh`, `status.monthlyConsumptionKwh` | Consumed energy of the current day and month        |
 | `status.measurements`                                        | Current and voltage of each phase                   |
 
-With the local connection, `status.measurements.total` contains the sum of the phase currents and the average of the phase voltages, unless the wallbox reports its own total.
+With the local connection, `status.measurements.total` contains the average current and voltage of the phases, so you can compare the current directly with `settings.maxCurrent`. Phases that the car does not use are ignored for the current. If the wallbox reports its own total, that value is shown instead.
 
 Directly under `chargepoints.<wallbox>` you also find `commands.reboot` to restart the wallbox, and `settings.dimmer` and `settings.downLight` for its lights (cloud only).
 
