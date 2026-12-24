@@ -450,6 +450,7 @@ function describe(chargePointId: string, boot: Payload = {}): ChargePoint {
 /** Transfers the samples of a MeterValues message. Returns true if it contained currents. */
 export function applyMeterValues(status: ConnectorStatus, meterValues: unknown): boolean {
     let isMeasured = false;
+    const updated = new Set<string>();
     const measurements = new Map<string, Measurement>(
         (status.measurements || []).map(item => [item.phase, { ...item }]),
     );
@@ -478,16 +479,31 @@ export function applyMeterValues(status: ConnectorStatus, meterValues: unknown):
                 continue;
             }
             measurements.set(phase, measurement);
+            updated.add(`${phase}.${measurand}`);
         }
     }
 
-    const total = measurements.get('total');
-    const voltages = [...measurements.values()]
-        .filter(item => /^L[1-3](-N)?$/i.test(item.phase) && item.voltage > 0)
-        .map(item => item.voltage);
-    if (total && total.voltage === 0 && voltages.length) {
-        total.voltage = voltages.reduce((sum, voltage) => sum + voltage, 0) / voltages.length;
+    // Total without own values of the charge point: sum of the currents and average of the voltages
+    const phases = [...measurements.values()].filter(item => /^L[1-3](-N)?$/i.test(item.phase));
+    const isUpdated = (measurand: string): boolean =>
+        !updated.has(`total.${measurand}`) && phases.some(item => updated.has(`${item.phase}.${measurand}`));
+    const total = measurements.get('total') || { phase: 'total', current: 0, voltage: 0 };
+    if (isUpdated('Current.Import')) {
+        total.current = round(
+            phases.reduce((sum, { current }) => sum + current, 0),
+            3,
+        );
+        measurements.set('total', total);
+    }
+    if (isUpdated('Voltage')) {
+        const voltages = phases.map(({ voltage }) => voltage).filter(voltage => voltage > 0);
+        total.voltage = round(voltages.reduce((sum, voltage) => sum + voltage, 0) / Math.max(1, voltages.length), 2);
+        measurements.set('total', total);
     }
     status.measurements = [...measurements.values()];
     return isMeasured;
+}
+
+function round(value: number, digits: number): number {
+    return Number(value.toFixed(digits));
 }

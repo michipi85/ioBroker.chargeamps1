@@ -387,6 +387,7 @@ function describe(chargePointId, boot = {}) {
 /** Transfers the samples of a MeterValues message. Returns true if it contained currents. */
 function applyMeterValues(status, meterValues) {
     let isMeasured = false;
+    const updated = new Set();
     const measurements = new Map((status.measurements || []).map(item => [item.phase, { ...item }]));
     for (const meterValue of (0, utils_1.arrayValue)(meterValues)) {
         for (const sample of (0, utils_1.arrayValue)(meterValue.sampledValue)) {
@@ -415,16 +416,26 @@ function applyMeterValues(status, meterValues) {
                 continue;
             }
             measurements.set(phase, measurement);
+            updated.add(`${phase}.${measurand}`);
         }
     }
-    const total = measurements.get('total');
-    const voltages = [...measurements.values()]
-        .filter(item => /^L[1-3](-N)?$/i.test(item.phase) && item.voltage > 0)
-        .map(item => item.voltage);
-    if (total && total.voltage === 0 && voltages.length) {
-        total.voltage = voltages.reduce((sum, voltage) => sum + voltage, 0) / voltages.length;
+    // Total without own values of the charge point: sum of the currents and average of the voltages
+    const phases = [...measurements.values()].filter(item => /^L[1-3](-N)?$/i.test(item.phase));
+    const isUpdated = (measurand) => !updated.has(`total.${measurand}`) && phases.some(item => updated.has(`${item.phase}.${measurand}`));
+    const total = measurements.get('total') || { phase: 'total', current: 0, voltage: 0 };
+    if (isUpdated('Current.Import')) {
+        total.current = round(phases.reduce((sum, { current }) => sum + current, 0), 3);
+        measurements.set('total', total);
+    }
+    if (isUpdated('Voltage')) {
+        const voltages = phases.map(({ voltage }) => voltage).filter(voltage => voltage > 0);
+        total.voltage = round(voltages.reduce((sum, voltage) => sum + voltage, 0) / Math.max(1, voltages.length), 2);
+        measurements.set('total', total);
     }
     status.measurements = [...measurements.values()];
     return isMeasured;
+}
+function round(value, digits) {
+    return Number(value.toFixed(digits));
 }
 //# sourceMappingURL=ocpp-backend.js.map

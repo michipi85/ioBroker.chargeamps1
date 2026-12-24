@@ -10,129 +10,141 @@
 
 # Charge Amps for ioBroker
 
-Controls [Charge Amps](https://www.chargeamps.com/) Halo wallboxes via the Charge Amps External REST API or locally via OCPP 1.6J.
+This adapter connects [Charge Amps](https://www.chargeamps.com/) Halo wallboxes to ioBroker. You can see what your wallbox is doing, control it, charge with surplus solar power and start charging at fixed times.
 
-This adapter uses the official Charge Amps External API at https://eapi.charge.space. You need a Charge Amps account and an External API key. Charge Amps documents the API at https://eapi.charge.space/swagger/index.html; according to the public Python reference client, the current API version used here is v5.
+## What you can do
 
-## Features
+- See status, current, voltage and consumed energy, including daily and monthly totals
+- Start and stop charging, set the charging current, switch the wallbox to standby
+- Charge automatically with the surplus of your PV system
+- Charge automatically at chosen times
+- Connect through the Charge Amps cloud or locally without the cloud (OCPP 1.6J)
 
-- Login with email, password and External API key
-- Poll owned charge points and connector status
-- Expose current, voltage, total consumption, session and wallbox metadata
-- Change wallbox settings: dimmer and down light
-- Change connector settings: mode, RFID lock, cable lock and maximum current
-- Commands for remote start, remote stop and reboot
-- Convenience commands for connector mode: switch wallbox on, set wallbox to standby and use schedule
-- Optional PV surplus automation for connector mode and maximum current
-- Optional local connection via OCPP 1.6J without the cloud
+## Requirements
 
-## Configuration
+- Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer
+- For the cloud: a Charge Amps account and an API key. Ask Charge Amps support for the key.
+- For the local connection: a wallbox that you can point to your own OCPP server
 
-Create an instance of the adapter and configure:
+## Getting started
 
-- email: Charge Amps account email
-- password: Charge Amps account password
-- apiKey: External API key from Charge Amps
-- pollInterval: polling interval in seconds, minimum 30
+Install the adapter, create an instance and open its settings. Choose one of the two connection modes on the tab **Account settings**.
 
-- rfid, rfidFormat, rfidLength: optional values used for remoteStart.
-  For HEX RFID values, rfidLength is the byte length, not the number of HEX characters. Example: 8 HEX characters are 4 bytes. Set rfidLength to 0 to calculate it automatically.
+### Option 1: Charge Amps cloud
 
-### PV automation
+1. Set **Connection mode** to **Charge Amps cloud API**.
+2. Enter the email address and password of your Charge Amps account and the **External API key**.
+3. Enter the number of your RFID card under **RFID for remote start**. The cloud needs it to start charging. Without it, ioBroker can stop charging but not start it.
+4. Save. Your wallbox appears in the object tree under `chargepoints`.
 
-The PV automation is optional and disabled by default. It controls the configured connector by writing `maxCurrent` and by using `remoteStart` / `remoteStop`. When the automation is active, the adapter first switches the connector mode to `On` if the wallbox is in standby. It does not use `mode = Off` for normal PV pauses.
+New values are fetched every 60 seconds. You can change this with **Poll interval in seconds**, the minimum is 30.
 
-- `pvAutomationEnabled`: enables the feature in the adapter configuration
-- `automation.pv.enabled`: runtime switch in the object tree. Disabling this switch manually only stops the automation and does not switch the wallbox to standby.
-- `pvGridPowerState`: external state with grid power in W
-- `pvGridPowerExportIsNegative`: enabled when negative grid power means feed-in/export
-- `pvGridPowerMaxAgeSeconds`: charging is paused if the grid power value is older than this, 0 disables the check
-- `pvBatterySocState`: optional external state with battery SOC in %
-- `pvMinBatterySoc`: prevents PV charging when battery SOC is below this value
-- `pvMinCurrent` / `pvMaxCurrent`: current limits in A
-- `pvVoltage` / `pvPhases`: used to calculate current from surplus power
-- `pvStartSurplusOffsetWatts`: start surplus offset in W, added to the minimum charging power
-- `pvStopSurplusOffsetWatts`: stop surplus offset in W, added to the minimum charging power
-- `pvStartDelaySeconds` / `pvStopDelaySeconds`: debounce delays before changing mode
-- `pvCompletionStandbyDelaySeconds`: delay before switching the wallbox to standby after connector status `SuspendedEV`
-- `pvSunsetState`: state containing today's sunset, for example `javascript.0.variables.astro.sunset`
+### Option 2: local connection (OCPP 1.6J)
 
-The effective thresholds are calculated as `pvMinCurrent × pvVoltage × pvPhases + surplus offset`. With the default values and 6 A, 230 V, and three phases, PV automation starts after stable surplus of 4340 W and pauses when surplus drops to 4140 W or less. Because Charge Amps requires RFID for `remoteStart`, configure RFID when PV automation should be able to resume charging automatically. Without RFID, the adapter can switch the wallbox to `On` and pause with `remoteStop`, but automatic resume with `remoteStart` is skipped.
-When PV automation pauses charging because surplus is too low, the wallbox remains `On`. A following `Finishing` or `SuspendedEV` status is ignored as a completion signal when it follows the adapter's own `remoteStop`. Charging can resume when enough surplus returns. At sunset, the wallbox is switched to `Off` and PV automation is disabled.
+1. Set **Connection mode** to **Local OCPP 1.6J** and save.
+2. Enter this address as OCPP server in the configuration of your wallbox: `ws://<IP address of ioBroker>:9220/<name of the wallbox>`. You can choose the name, for example `garage`.
+3. After the wallbox has connected, it appears in the object tree under `chargepoints`.
 
-When charging reaches `SuspendedEV` without a preceding automatic PV stop, the adapter treats this as a fully charged vehicle. It switches the wallbox to standby after the configured delay and disables PV automation.
+By default, every device in your network may connect as a wallbox and every RFID card may charge. To restrict this, fill in **Allowed charge point IDs** (the name from step 2) and **Allowed RFID tags**. You can also set a password. The user name is then the name of the wallbox.
 
-After every change of the current or a start or stop command, the automation waits for a new measurement of the wallbox before it calculates the surplus again. The current is changed at most every 30 seconds. `Finishing` is no longer used as the completion signal.
+The light settings, the RFID lock and the cable lock can only be changed through the cloud.
 
-### Schedule automation
+## Controlling the wallbox
 
-The schedule automation is optional and disabled by default. Configure the target connector, time, weekdays and charging current in the adapter settings. Enable or disable the runtime schedule with `automation.schedule.enabled`. Enabling the schedule disables `automation.pv.enabled`; PV automation cannot be enabled while the schedule is active.
+You find these data points under `chargepoints.<wallbox>.connectors.<number>`:
 
-At the configured local time on the selected weekdays, the adapter sets `settings.maxCurrent`, switches the connector to `On` and sends `remoteStart`. RFID must be configured for the scheduled `remoteStart`, just like for PV automation. An optional duration in minutes and/or a fixed end time can stop the charge; if both are set, the earlier end is used. A `SuspendedEV` status that lasts for five minutes is treated as the vehicle having reached its charge target and ends the scheduled session early. The selected end time is on the next day when it is earlier than or equal to the start time.
+| Data point                                                   | Meaning                                             |
+| ------------------------------------------------------------ | --------------------------------------------------- |
+| `commands.remoteStart`                                       | Start charging                                      |
+| `commands.remoteStop`                                        | Stop charging                                       |
+| `commands.enableCharging`                                    | Switch the wallbox on                               |
+| `commands.disableCharging`                                   | Switch the wallbox to standby                       |
+| `commands.useSchedule`                                       | Use the schedule stored in the wallbox (cloud only) |
+| `settings.maxCurrent`                                        | Charging current, 6 to 32 A                         |
+| `settings.mode`                                              | `On`, `Off` (standby) or `Schedule`                 |
+| `settings.rfidLock`, `settings.cableLock`                    | RFID lock and cable lock (cloud only)               |
+| `status.status`                                              | State of the wallbox, for example `Charging`        |
+| `status.totalConsumptionKwh`                                 | Consumed energy as reported by the wallbox          |
+| `status.dailyConsumptionKwh`, `status.monthlyConsumptionKwh` | Consumed energy of the current day and month        |
+| `status.measurements`                                        | Current and voltage of each phase                   |
 
-## Functions
+With the local connection, `status.measurements.total` contains the sum of the phase currents and the average of the phase voltages, unless the wallbox reports its own total.
 
-### Connection mode
+Directly under `chargepoints.<wallbox>` you also find `commands.reboot` to restart the wallbox, and `settings.dimmer` and `settings.downLight` for its lights (cloud only).
 
-The adapter can use either the Charge Amps cloud API or a local OCPP 1.6J connection. Select the mode in the adapter configuration and restart the adapter after changing it.
+## Charging with solar power
 
-For **Local OCPP 1.6J**, configure the wallbox as an OCPP client and use `ws://<ioBroker-IP>:<OCPP-port>/<ChargePointId>` as its central-system URL. The default port is `9220`; `<ChargePointId>` is the identifier that becomes the existing `chargepoints.<ChargePointId>` object segment. No Charge Amps cloud credentials are required in this mode.
+The adapter adjusts the charging current to your PV surplus. It starts when there is enough power and pauses when there is too little.
 
-Settings of the local mode:
+### Setup
 
-- `port` and `bind`: port and IP address the adapter listens on; `0.0.0.0` means all addresses
-- `ocppAllowedChargePoints`: IDs of the charge points that may connect; empty allows all
-- `ocppAllowedIdTags`: RFID tags that may charge; empty allows all. The RFID for remote start is always allowed.
-- `ocppPassword`: optional password for HTTP basic authentication; the user name is the charge point ID
+1. Open the tab **PV automation** and tick **Enable PV automation**.
+2. Under **Grid power state ID in W**, select the data point of your electricity meter that shows the current grid power.
+3. Check the sign: leave **Negative grid power means feed-in** ticked if the value is negative while you feed power into the grid.
+4. Enter the number of phases your car uses for charging and the smallest and largest current.
+5. Optional: select the charge level of your home battery. The car is then only charged when the battery has reached the minimum level.
+6. Optional: select a data point with the time of today's sunset.
 
-The existing `chargepoints.*` data points are kept. OCPP status notifications, transactions and meter values update the same status data points. `remoteStart`, `remoteStop`, `enableCharging`, `disableCharging`, `reboot` and `settings.maxCurrent` are translated to standard OCPP 1.6J commands. Local `remoteStart` uses the configured RFID as OCPP `idTag`, or `ioBroker` when RFID is empty. Cloud-specific light settings and RFID/cable-lock settings have no standardized OCPP equivalent and cannot be changed in local mode.
+### When does charging start and stop?
 
-**The convenience commands change the connector mode:**
+Charging starts at: smallest current × voltage × phases + **Start surplus offset in W**. It pauses at the same value with **Stop surplus offset in W**. With the default values, that means:
 
-- enableCharging sets mode to On and switches the wallbox/connector on.
-- disableCharging sets mode to Off and puts the wallbox/connector into standby.
-- useSchedule sets mode to Schedule.
+| Phases | Start from | Pause at |
+| ------ | ---------- | -------- |
+| 3      | 4340 W     | 4140 W   |
+| 1      | 1580 W     | 1380 W   |
 
-**Writable setting states:**
+The surplus has to last for 2 minutes before charging starts, and has to be missing for 90 seconds before it pauses. Both times can be changed.
 
-- settings.dimmer
-- settings.downLight
-- connectors.<connectorId>.settings.mode
-- connectors.<connectorId>.settings.rfidLock
-- connectors.<connectorId>.settings.cableLock
-- connectors.<connectorId>.settings.maxCurrent (6 to 32 A)
+### Good to know
 
-Invalid values are rejected with a warning and the state is reset to the value the wallbox uses.
+- After each change, the adapter waits for new values from the wallbox. The current therefore follows the sun with a short delay.
+- If the meter has not delivered a value for 10 minutes, charging is paused.
+- When the car is full or the sun has set during a pause, the wallbox goes to standby and the automation switches itself off. Switch it on again with `automation.pv.enabled`. It is also switched on whenever the adapter starts.
+- If you stop charging with `remoteStop`, the automation is switched off as well.
 
-**PV automation states:**
+## Charging at fixed times
 
-- automation.pv.enabled
-- automation.pv.active
-- automation.pv.surplusPower
-- automation.pv.batterySoc
-- automation.pv.calculatedCurrent
-- automation.pv.decision
-- automation.pv.lastAction
-- automation.pv.lastActionDetail
-- automation.pv.startPending
-- automation.pv.stopPending
-- automation.pv.pausedByAutomation
-- automation.pv.sunset
-- automation.pv.completionPending
-- automation.schedule.enabled
-- automation.schedule.active
-- automation.schedule.charging
-- automation.schedule.nextRun
-- automation.schedule.lastRun
-- automation.schedule.stopAt
-- automation.schedule.stopPending
-- automation.schedule.lastAction
-- automation.schedule.lastActionDetail
+1. Open the tab **Schedule automation** and tick **Enable schedule automation**.
+2. Enter the start time, the charging current and the weekdays.
+3. Optional: limit charging with a duration in minutes, an end time or both. If both are set, the earlier one counts. An end time before the start time means the next day.
 
-`decision` and `lastAction` contain fixed codes that do not depend on the system language, so scripts can compare them. The translated texts are part of the objects (`common.states`).
+Charging also ends when the car has been reporting for five minutes that it does not need any more power. You can switch the schedule on and off with `automation.schedule.enabled`, and `automation.schedule.nextRun` shows the next start.
 
-Values of `automation.pv.decision`: `disabled`, `missing_grid_power`, `grid_power_invalid`, `connector_not_ready`, `waiting_vehicle`, `waiting_surplus`, `waiting_battery_soc`, `waiting_measurement`, `start_pending`, `stop_pending`, `charging`, `between_thresholds`, `paused`, `completion_pending`, `completed`, `error`
+PV automation and schedule cannot run at the same time. The schedule has priority.
 
+## Problems and solutions
+
+| Problem                                 | Solution                                                                                                                                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `info.connection` stays `false` (cloud) | Check email, password and API key. The log shows the reason. After several failed attempts the adapter waits longer before it tries again, so restart the instance after a correction. |
+| `info.connection` stays `false` (local) | Check the address in the wallbox and whether port 9220 is blocked by a firewall. In Docker, the port has to be published.                                                              |
+| Charging does not start (cloud)         | Enter the RFID card in the settings.                                                                                                                                                   |
+| A new current is not accepted           | Only values from 6 to 32 A are allowed.                                                                                                                                                |
+| PV automation does nothing              | `automation.pv.decision` shows what the automation is waiting for.                                                                                                                     |
+| The wallbox rejects a hexadecimal RFID  | Leave **RFID length** at 0. Otherwise enter the number of bytes, for example 4 for 8 characters.                                                                                       |
+
+## For your own scripts
+
+`decision` and `lastAction` under `automation.pv` and `automation.schedule` contain fixed codes that do not depend on the language. Details such as the current are in `lastActionDetail`.
+
+| `automation.pv.decision`        | Meaning                                       |
+| ------------------------------- | --------------------------------------------- |
+| `disabled`                      | Automation is switched off                    |
+| `missing_grid_power`            | No data point for the grid power selected     |
+| `grid_power_invalid`            | Grid power value is missing or too old        |
+| `connector_not_ready`           | Wallbox not found or not connected yet        |
+| `waiting_vehicle`               | No car connected                              |
+| `waiting_surplus`               | Not enough surplus                            |
+| `waiting_battery_soc`           | Home battery below the minimum level          |
+| `waiting_measurement`           | Waiting for new values from the wallbox       |
+| `start_pending`, `stop_pending` | Charging starts or pauses soon                |
+| `charging`                      | Charging with surplus                         |
+| `between_thresholds`            | Surplus between the start and the pause value |
+| `paused`                        | Paused until there is enough surplus          |
+| `completion_pending`            | Car is full, standby follows                  |
+| `completed`                     | Finished, automation switched off             |
+| `error`                         | See the log                                   |
 
 ## Changelog
 
@@ -144,6 +156,7 @@ Values of `automation.pv.decision`: `disabled`, `missing_grid_power`, `grid_powe
 - PV automation regulates more steadily and pauses charging if the grid power value is missing or outdated
 - Scheduled charging can be limited by duration and end time
 - More stable connections, checked setting values and far fewer write operations
+- README Rewritten
 
 ### 1.1.1 (2026-11-08)
 

@@ -3,7 +3,8 @@ import { once } from 'node:events';
 import { createServer, connect } from 'node:net';
 import { test } from 'node:test';
 import WebSocket from 'ws';
-import { OcppBackend } from '../../src/ocpp-backend';
+import type { ConnectorStatus } from '../../src/chargeamps-api';
+import { applyMeterValues, OcppBackend } from '../../src/ocpp-backend';
 import type { Wallbox } from '../../src/wallbox';
 import { createWallbox, FakeAdapter, REF } from './helpers';
 
@@ -154,4 +155,35 @@ test('keeps device information, settings and transactions after a restart', asyn
     const next = await cp.call('StartTransaction', { connectorId: 1, idTag: 'x', meterStart: 6000 });
     assert.ok(next.transactionId > transactionId);
     await backend.stop();
+});
+
+test('updates the total with every message', () => {
+    const status: ConnectorStatus = { ...REF, status: 'Charging', totalConsumptionKwh: 0 };
+    const report = (measurand: string, values: number[], total?: number): void => {
+        const sampledValue: Payload[] = values.map((value, i) => ({
+            value: `${value}`,
+            measurand,
+            phase: `L${i + 1}`,
+        }));
+        if (total !== undefined) {
+            sampledValue.push({ value: `${total}`, measurand });
+        }
+        applyMeterValues(status, [{ sampledValue }]);
+    };
+    const total = (): unknown => status.measurements?.find(({ phase }) => phase === 'total');
+
+    report('Voltage', [228.5, 229, 229.06]);
+    report('Current.Import', [12, 12, 12]);
+    // The offered current is a limit and not a measurement
+    report('Current.Offered', [], 12);
+    assert.deepEqual(total(), { phase: 'total', current: 36, voltage: 228.85 });
+
+    report('Voltage', [226.28, 226.67, 225.78]);
+    report('Current.Import', [6.033, 5.757, 6.079]);
+    assert.deepEqual(total(), { phase: 'total', current: 17.869, voltage: 226.24 });
+
+    report('Current.Import', [6, 6, 6], 17.5);
+    assert.deepEqual(total(), { phase: 'total', current: 17.5, voltage: 226.24 });
+    report('Current.Import', [0, 0, 0]);
+    assert.deepEqual(total(), { phase: 'total', current: 0, voltage: 226.24 });
 });
