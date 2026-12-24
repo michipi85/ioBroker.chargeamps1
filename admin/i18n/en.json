@@ -29,6 +29,7 @@
     "Hex": "Hex",
     "If, after the pause, no surplus is generated until sunset, the wallbox is put into standby mode.": "If, after the pause, no surplus is generated until sunset, the wallbox is put into standby mode.",
     "Latest local end time in HH:mm. If earlier than start, the next day is used.": "Latest local end time in HH:mm. If earlier than start, the next day is used.",
+    "Leave empty to allow all. The first tag is also used to start charging from ioBroker.": "Leave empty to allow all. The first tag is also used to start charging from ioBroker.",
     "Listen on IP address": "Listen on IP address",
     "Local OCPP 1.6J": "Local OCPP 1.6J",
     "Maximum age of the grid power value in seconds": "Maximum age of the grid power value in seconds",

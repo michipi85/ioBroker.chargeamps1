@@ -78,15 +78,17 @@
                     "xl": 4
                 },
                 "ocppAllowedIdTags": {
-                    "type": "text",
+                    "type": "chips",
+                    "delimiter": ",",
                     "label": "Allowed RFID tags",
-                    "help": "Separated by commas. Leave empty to allow all.",
+                    "help": "Leave empty to allow all. The first tag is also used to start charging from ioBroker.",
                     "hidden": "data.connectionMode !== 'ocpp'",
                     "xs": 12,
                     "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4
+                    "md": 12,
+                    "lg": 8,
+                    "xl": 8,
+                    "newLine": true
                 },
                 "email": {
                     "type": "text",
@@ -158,6 +160,7 @@
                     "type": "header",
                     "text": "RFID settings (for remote start)",
                     "size": 2,
+                    "hidden": "data.connectionMode === 'ocpp'",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
@@ -168,6 +171,7 @@
                 "rfid": {
                     "type": "text",
                     "label": "RFID for remote start",
+                    "hidden": "data.connectionMode === 'ocpp'",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
@@ -188,6 +192,7 @@
                             "value": "Decimal"
                         }
                     ],
+                    "hidden": "data.connectionMode === 'ocpp'",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
@@ -200,6 +205,7 @@
                     "label": "RFID length (HEX: bytes, Decimal: digits)",
                     "help": "For HEX values, enter the byte length, e.g. 4 for an 8-character HEX RFID. Leave 0 to calculate automatically.",
                     "min": 0,
+                    "hidden": "data.connectionMode === 'ocpp'",
                     "xs": 12,
                     "sm": 12,
                     "md": 8,
@@ -455,11 +461,10 @@
                     "lg": 3,
                     "xl": 3
                 },
-                "scheduleCurrent": {
-                    "type": "number",
-                    "label": "Schedule current in A",
-                    "min": 6,
-                    "max": 32,
+                "scheduleEndTime": {
+                    "type": "text",
+                    "label": "Schedule end time",
+                    "help": "Latest local end time in HH:mm. If earlier than start, the next day is used.",
                     "xs": 12,
                     "sm": 4,
                     "md": 4,
@@ -480,10 +485,11 @@
                     "lg": 3,
                     "xl": 3
                 },
-                "scheduleEndTime": {
-                    "type": "text",
-                    "label": "Schedule end time",
-                    "help": "Latest local end time in HH:mm. If earlier than start, the next day is used.",
+                "scheduleCurrent": {
+                    "type": "number",
+                    "label": "Schedule current in A",
+                    "min": 6,
+                    "max": 32,
                     "xs": 12,
                     "sm": 4,
                     "md": 4,
