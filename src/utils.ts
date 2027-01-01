@@ -89,6 +89,11 @@ export function formatDayKey(date: Date): string {
     return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** The start of the next day in local time, also on days with a clock change. */
+export function nextMidnight(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+}
+
 export function formatDateTimeKey(date: Date): string {
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');

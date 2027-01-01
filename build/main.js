@@ -60,12 +60,14 @@ class ChargeAmps extends adapter_core_1.Adapter {
         await this.subscribeStatesAsync(PV_ENABLED);
         await this.subscribeStatesAsync(SCHEDULE_ENABLED);
         await wallbox.backend.start();
+        await wallbox.startCounterReset();
         await schedule.resume();
     }
     async onUnload(callback) {
         try {
             this.pv?.stop();
             this.schedule?.stop();
+            this.wallbox?.stopCounterReset();
             await this.wallbox?.backend.stop();
             await this.setState('info.connection', false, true);
         }

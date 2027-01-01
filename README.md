@@ -68,6 +68,8 @@ You find these data points under `chargepoints.<wallbox>.connectors.<number>`:
 | `status.dailyConsumptionKwh`, `status.monthlyConsumptionKwh` | Consumed energy of the current day and month        |
 | `status.measurements`                                        | Current and voltage of each phase                   |
 
+The daily consumption is reset every day at 0:00, the monthly consumption on the first day of the month at 0:00 (local time of the ioBroker server).
+
 With the local connection, `status.measurements.total` contains the average current and voltage of the phases, so you can compare the current directly with `settings.maxCurrent`. Phases that the car does not use are ignored for the current. If the wallbox reports its own total, that value is shown instead.
 
 Directly under `chargepoints.<wallbox>` you also find `commands.reboot` to restart the wallbox, and `settings.dimmer` and `settings.downLight` for its lights (cloud only).
@@ -147,6 +149,10 @@ PV automation and schedule cannot run at the same time. The schedule has priorit
 | `error`                         | See the log                                   |
 
 ## Changelog
+### **WORK IN PROGRESS**
+
+- Daily and monthly consumption are reset at midnight, even if the wallbox does not report anything
+
 ### 2.0.0 (2026-12-24)
 
 - **Breaking:** Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer are required

@@ -14,6 +14,7 @@ class Wallbox {
     statuses = new Map();
     measuredAt = new Map();
     counters = new Map();
+    midnightTimer;
     constructor(adapter, objects) {
         this.adapter = adapter;
         this.objects = objects;
@@ -186,6 +187,25 @@ class Wallbox {
             await this.objects.write(`${base}.measurements.${(0, utils_1.objectId)(phase)}.voltage`, voltage);
         }
     }
+    /** Resets expired counters now and at every midnight, even if the wallbox does not report anything. */
+    async startCounterReset() {
+        this.midnightTimer = this.adapter.setTimeout(() => void this.startCounterReset(), (0, utils_1.nextMidnight)(new Date()).getTime() - Date.now());
+        for (const ref of this.connectors.values()) {
+            const base = `${this.baseId(ref)}.status`;
+            try {
+                const counters = await this.getCounters(base);
+                if (this.resetExpired(counters)) {
+                    await this.writeCounters(base, counters);
+                }
+            }
+            catch (error) {
+                this.adapter.log.warn(`Resetting the consumption counters at ${base} failed: ${(0, utils_1.formatError)(error)}`);
+            }
+        }
+    }
+    stopCounterReset() {
+        this.adapter.clearTimeout(this.midnightTimer);
+    }
     requireSettings(ref) {
         const settings = this.connectorSettings.get((0, utils_1.connectorKey)(ref));
         if (!settings) {
@@ -209,25 +229,43 @@ class Wallbox {
             source: await objects.read(`${base}.counterSource`),
         };
     }
-    async updateCounters(base, status) {
-        const total = (0, utils_1.strictNumber)(status.totalConsumptionKwh);
-        if (total === null || total < 0) {
-            return;
-        }
-        let counters = this.counters.get(base);
-        if (!counters) {
-            counters = await this.readCounters(base);
-            this.counters.set(base, counters);
-        }
+    async getCounters(base) {
+        const stored = this.counters.get(base) ?? (await this.readCounters(base));
+        // Another call may have been faster while reading
+        const counters = this.counters.get(base) ?? stored;
+        this.counters.set(base, counters);
+        return counters;
+    }
+    /** Sets the counters of a past day or month to zero. Returns true if there was something to reset. */
+    resetExpired(counters) {
         const day = (0, utils_1.formatDayKey)(new Date());
         const month = day.slice(0, 7);
-        const { source } = this.backend;
+        if (counters.day === day && counters.month === month) {
+            return false;
+        }
         if (counters.day !== day) {
             counters.daily = 0;
         }
         if (counters.month !== month) {
             counters.monthly = 0;
         }
+        Object.assign(counters, { day, month });
+        return true;
+    }
+    async writeCounters(base, counters) {
+        await this.objects.write(`${base}.dailyConsumptionKwh`, (0, utils_1.roundKwh)(counters.daily));
+        await this.objects.write(`${base}.monthlyConsumptionKwh`, (0, utils_1.roundKwh)(counters.monthly));
+        await this.objects.write(`${base}.counterDay`, counters.day);
+        await this.objects.write(`${base}.counterMonth`, counters.month);
+    }
+    async updateCounters(base, status) {
+        const total = (0, utils_1.strictNumber)(status.totalConsumptionKwh);
+        if (total === null || total < 0) {
+            return;
+        }
+        const counters = await this.getCounters(base);
+        this.resetExpired(counters);
+        const { source } = this.backend;
         const isFirstOcppValue = source === 'ocpp' && counters.source !== 'ocpp';
         // Repair the one-time jump caused by the former reset handling when upgrading to OCPP.
         if (isFirstOcppValue &&
@@ -246,11 +284,8 @@ class Wallbox {
             counters.daily += delta;
             counters.monthly += delta;
         }
-        Object.assign(counters, { day, month, lastTotal: total, source });
-        await this.objects.write(`${base}.counterDay`, day);
-        await this.objects.write(`${base}.counterMonth`, month);
-        await this.objects.write(`${base}.dailyConsumptionKwh`, (0, utils_1.roundKwh)(counters.daily));
-        await this.objects.write(`${base}.monthlyConsumptionKwh`, (0, utils_1.roundKwh)(counters.monthly));
+        Object.assign(counters, { lastTotal: total, source });
+        await this.writeCounters(base, counters);
         await this.objects.write(`${base}.lastCounterTotalConsumptionKwh`, total);
         await this.objects.write(`${base}.counterSessionId`, String(status.sessionId ?? ''));
         await this.objects.write(`${base}.counterSource`, source);
