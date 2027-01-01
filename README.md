@@ -149,7 +149,7 @@ PV automation and schedule cannot run at the same time. The schedule has priorit
 | `error`                         | See the log                                   |
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 2.0.1 (2027-01-01)
 
 - Daily and monthly consumption are reset at midnight, even if the wallbox does not report anything
 

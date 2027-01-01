@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "chargeamps1",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "news": {
+      "2.0.1": {
+        "en": "Daily and monthly consumption are reset at midnight, even if the wallbox does not report anything",
+        "de": "Tages- und Monatsverbrauch werden um Mitternacht zurückgesetzt, auch wenn die Wallbox nichts meldet",
+        "ru": "Дневное и месячное потребление сбрасывается в полночь, даже если зарядная станция ничего не передаёт",
+        "pt": "O consumo diário e mensal é reposto à meia-noite, mesmo que a wallbox não comunique nada",
+        "nl": "Het dag- en maandverbruik wordt om middernacht gereset, ook als de wallbox niets meldt",
+        "fr": "La consommation journalière et mensuelle est remise à zéro à minuit, même si la borne ne transmet rien",
+        "it": "Il consumo giornaliero e mensile viene azzerato a mezzanotte, anche se la wallbox non comunica nulla",
+        "es": "El consumo diario y mensual se restablece a medianoche, aunque el wallbox no comunique nada",
+        "pl": "Zużycie dzienne i miesięczne jest zerowane o północy, nawet jeśli wallbox nic nie zgłasza",
+        "uk": "Добове та місячне споживання скидається опівночі, навіть якщо зарядна станція нічого не передає",
+        "zh-cn": "每日和每月用电量会在午夜重置，即使充电桩没有上报任何数据"
+      },
       "2.0.0": {
         "en": "**Breaking:** Node.js 22, js-controller 6.0.11 and admin 7.6.20 or newer are required\n**Breaking:** `decision` and `lastAction` of the automations contain fixed codes instead of translated texts\nLocal control via OCPP 1.6J without the cloud, optionally restricted by charge point ID, password and RFID tag\nPV automation regulates more steadily and pauses charging if the grid power value is missing or outdated\nScheduled charging can be limited by duration and end time\nMore stable connections, checked setting values and far fewer write operations\nClearer settings page and rewritten README",
         "de": "**Breaking: ** Node.js 22, js-controller 6.0.11 und admin 7.6.20 oder neuer sind nötig\n**Branding: ** Die Automationen Decision und LastAction enthalten feste Codes statt übersetzter Texte\nLokale Steuerung über OCPP 1.6J ohne Cloud, optional mit Ladepunkt-ID, Passwort und RFID-Tag\nDie PV-Automation regelt stetiger und pausiert den Ladevorgang, wenn der Netzwert fehlt oder veraltet ist\nZeitlich begrenzter Ladevorgang nach Dauer und Endzeit\nStabilere Verbindungen, geprüfte Werte und viel weniger Schreibvorgänge\nKlarere Einstellungen-Seite und neue README",
