@@ -65,6 +65,7 @@ class ChargeAmps extends Adapter {
         await this.subscribeStatesAsync(SCHEDULE_ENABLED);
 
         await wallbox.backend.start();
+        await wallbox.startCounterReset();
         await schedule.resume();
     }
 
@@ -72,6 +73,7 @@ class ChargeAmps extends Adapter {
         try {
             this.pv?.stop();
             this.schedule?.stop();
+            this.wallbox?.stopCounterReset();
             await this.wallbox?.backend.stop();
             await this.setState('info.connection', false, true);
         } catch (error) {

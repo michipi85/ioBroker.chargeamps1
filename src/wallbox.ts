@@ -6,6 +6,8 @@ import {
     type ConnectorRef,
     DIMMER_VALUES,
     formatDayKey,
+    formatError,
+    nextMidnight,
     objectId,
     roundKwh,
     strictNumber,
@@ -48,6 +50,7 @@ export class Wallbox {
     private readonly statuses = new Map<string, ConnectorStatus>();
     private readonly measuredAt = new Map<string, number>();
     private readonly counters = new Map<string, Counters>();
+    private midnightTimer: ioBroker.Timeout | undefined;
 
     public constructor(
         private readonly adapter: ioBroker.Adapter,
@@ -230,6 +233,29 @@ export class Wallbox {
         }
     }
 
+    /** Resets expired counters now and at every midnight, even if the wallbox does not report anything. */
+    public async startCounterReset(): Promise<void> {
+        this.midnightTimer = this.adapter.setTimeout(
+            () => void this.startCounterReset(),
+            nextMidnight(new Date()).getTime() - Date.now(),
+        );
+        for (const ref of this.connectors.values()) {
+            const base = `${this.baseId(ref)}.status`;
+            try {
+                const counters = await this.getCounters(base);
+                if (this.resetExpired(counters)) {
+                    await this.writeCounters(base, counters);
+                }
+            } catch (error) {
+                this.adapter.log.warn(`Resetting the consumption counters at ${base} failed: ${formatError(error)}`);
+            }
+        }
+    }
+
+    public stopCounterReset(): void {
+        this.adapter.clearTimeout(this.midnightTimer);
+    }
+
     private requireSettings(ref: ConnectorRef): ConnectorSettings {
         const settings = this.connectorSettings.get(connectorKey(ref));
         if (!settings) {
@@ -260,26 +286,47 @@ export class Wallbox {
         };
     }
 
-    private async updateCounters(base: string, status: ConnectorStatus): Promise<void> {
-        const total = strictNumber(status.totalConsumptionKwh);
-        if (total === null || total < 0) {
-            return;
-        }
+    private async getCounters(base: string): Promise<Counters> {
+        const stored = this.counters.get(base) ?? (await this.readCounters(base));
+        // Another call may have been faster while reading
+        const counters = this.counters.get(base) ?? stored;
+        this.counters.set(base, counters);
+        return counters;
+    }
 
-        let counters = this.counters.get(base);
-        if (!counters) {
-            counters = await this.readCounters(base);
-            this.counters.set(base, counters);
-        }
+    /** Sets the counters of a past day or month to zero. Returns true if there was something to reset. */
+    private resetExpired(counters: Counters): boolean {
         const day = formatDayKey(new Date());
         const month = day.slice(0, 7);
-        const { source } = this.backend;
+        if (counters.day === day && counters.month === month) {
+            return false;
+        }
         if (counters.day !== day) {
             counters.daily = 0;
         }
         if (counters.month !== month) {
             counters.monthly = 0;
         }
+        Object.assign(counters, { day, month });
+        return true;
+    }
+
+    private async writeCounters(base: string, counters: Counters): Promise<void> {
+        await this.objects.write(`${base}.dailyConsumptionKwh`, roundKwh(counters.daily));
+        await this.objects.write(`${base}.monthlyConsumptionKwh`, roundKwh(counters.monthly));
+        await this.objects.write(`${base}.counterDay`, counters.day);
+        await this.objects.write(`${base}.counterMonth`, counters.month);
+    }
+
+    private async updateCounters(base: string, status: ConnectorStatus): Promise<void> {
+        const total = strictNumber(status.totalConsumptionKwh);
+        if (total === null || total < 0) {
+            return;
+        }
+
+        const counters = await this.getCounters(base);
+        this.resetExpired(counters);
+        const { source } = this.backend;
 
         const isFirstOcppValue = source === 'ocpp' && counters.source !== 'ocpp';
         // Repair the one-time jump caused by the former reset handling when upgrading to OCPP.
@@ -301,12 +348,9 @@ export class Wallbox {
             counters.daily += delta;
             counters.monthly += delta;
         }
-        Object.assign(counters, { day, month, lastTotal: total, source });
+        Object.assign(counters, { lastTotal: total, source });
 
-        await this.objects.write(`${base}.counterDay`, day);
-        await this.objects.write(`${base}.counterMonth`, month);
-        await this.objects.write(`${base}.dailyConsumptionKwh`, roundKwh(counters.daily));
-        await this.objects.write(`${base}.monthlyConsumptionKwh`, roundKwh(counters.monthly));
+        await this.writeCounters(base, counters);
         await this.objects.write(`${base}.lastCounterTotalConsumptionKwh`, total);
         await this.objects.write(`${base}.counterSessionId`, String(status.sessionId ?? ''));
         await this.objects.write(`${base}.counterSource`, source);

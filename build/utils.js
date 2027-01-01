@@ -14,6 +14,7 @@ exports.validateCurrent = validateCurrent;
 exports.validateOption = validateOption;
 exports.roundKwh = roundKwh;
 exports.formatDayKey = formatDayKey;
+exports.nextMidnight = nextMidnight;
 exports.formatDateTimeKey = formatDateTimeKey;
 exports.parseClockTime = parseClockTime;
 exports.parseForeignDate = parseForeignDate;
@@ -89,6 +90,10 @@ function formatDayKey(date) {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${date.getFullYear()}-${month}-${day}`;
+}
+/** The start of the next day in local time, also on days with a clock change. */
+function nextMidnight(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
 }
 function formatDateTimeKey(date) {
     const hours = String(date.getHours()).padStart(2, '0');
