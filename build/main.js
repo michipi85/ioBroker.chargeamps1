@@ -11,6 +11,7 @@ const utils_1 = require("./utils");
 const wallbox_1 = require("./wallbox");
 const PV_ENABLED = 'automation.pv.enabled';
 const SCHEDULE_ENABLED = 'automation.schedule.enabled';
+const SCHEDULE_SETTINGS = 'automation.schedule.settings.';
 class ChargeAmps extends adapter_core_1.Adapter {
     wallbox;
     pv;
@@ -54,7 +55,7 @@ class ChargeAmps extends adapter_core_1.Adapter {
         this.wallbox = wallbox;
         this.pv = pv;
         this.schedule = schedule;
-        for (const pattern of ['chargepoints.*.settings.*', 'chargepoints.*.commands.*']) {
+        for (const pattern of ['chargepoints.*.settings.*', 'chargepoints.*.commands.*', `${SCHEDULE_SETTINGS}*`]) {
             await this.subscribeStatesAsync(pattern);
         }
         await this.subscribeStatesAsync(PV_ENABLED);
@@ -125,6 +126,9 @@ class ChargeAmps extends adapter_core_1.Adapter {
             }
             else if (relativeId === SCHEDULE_ENABLED) {
                 await this.setScheduleEnabled(Boolean(state.val), pv, schedule);
+            }
+            else if (relativeId.startsWith(SCHEDULE_SETTINGS)) {
+                await schedule.applySetting(relativeId.slice(SCHEDULE_SETTINGS.length), state.val);
             }
             else if (relativeId.includes('.commands.')) {
                 await wallbox.objects.write(relativeId, false);

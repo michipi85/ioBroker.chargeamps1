@@ -95,6 +95,7 @@
     "Sunday": "Domingo",
     "Sunset state ID": "ID do estado de desativação",
     "The maximum current must not be lower than the minimum current.": "A corrente máxima não deve ser inferior à corrente mínima.",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "O horário também pode ser alterado através dos pontos de dados em automation.schedule.settings. Os seus valores não são mostrados aqui. Se alterar o horário aqui e guardar, os valores desta página substituem-nos.",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "O horário tem prioridade: a automação FV não funciona enquanto a automação por horário estiver ativada.",
     "Thursday": "Quinta-feira",
     "Time in HH:mm format, for example 22:30.": "Hora no formato HH:mm, por exemplo 22:30.",

@@ -584,6 +584,19 @@
                     "lg": 12,
                     "xl": 12
                 },
+                "_scheduleStates": {
+                    "type": "infoBox",
+                    "boxType": "info",
+                    "closeable": false,
+                    "text": "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.",
+                    "hidden": "!data.scheduleAutomationEnabled",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "_scheduleTimeHeader": {
                     "type": "header",
                     "text": "Charging time",

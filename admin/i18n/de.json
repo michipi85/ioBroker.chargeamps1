@@ -95,6 +95,7 @@
     "Sunday": "Sonntag",
     "Sunset state ID": "Datenpunkt für den Sonnenuntergang",
     "The maximum current must not be lower than the minimum current.": "Der maximale Strom darf nicht kleiner als der Mindeststrom sein.",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "Der Zeitplan lässt sich auch über die Datenpunkte unter automation.schedule.settings ändern. Deren Werte werden hier nicht angezeigt. Wenn du den Zeitplan hier änderst und speicherst, ersetzen die Werte dieser Seite die Datenpunkte.",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "Der Zeitplan hat Vorrang: Die PV-Automatisierung läuft nicht, solange die Zeitplan-Automatik aktiviert ist.",
     "Thursday": "Donnerstag",
     "Time in HH:mm format, for example 22:30.": "Uhrzeit im Format HH:mm, zum Beispiel 22:30.",

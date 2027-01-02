@@ -1,19 +1,17 @@
 import type { ScheduleAction } from './objects';
-import { nextScheduleRun, scheduledChargeStopAt } from './schedule';
 import {
-    clamp,
-    configNumber,
-    type ConnectorRef,
-    formatDateTimeKey,
-    formatError,
-    MAX_CURRENT,
-    MIN_CURRENT,
-    parseClockTime,
-    sameConnector,
-} from './utils';
+    changeSchedule,
+    nextScheduleRun,
+    scheduledChargeStopAt,
+    scheduleFromConfig,
+    type ScheduleSettings,
+    WEEKDAYS,
+} from './schedule';
+import { type ConnectorRef, formatDateTimeKey, formatError, parseClockTime, sameConnector } from './utils';
 import type { Wallbox } from './wallbox';
 
 const SCHEDULE = 'automation.schedule';
+const SETTINGS = `${SCHEDULE}.settings`;
 
 /** Some vehicles report SuspendedEV for a moment when charging starts. */
 const COMPLETION_DELAY_MS = 5 * 60_000;
@@ -24,6 +22,8 @@ export class ScheduleAutomation {
     private enabled = false;
     private charging = false;
     private stopped = false;
+    private settings: ScheduleSettings;
+    private planId = 0;
     private startTimer: ioBroker.Timeout | undefined;
     private stopTimer: ioBroker.Timeout | undefined;
     private completionTimer: ioBroker.Timeout | undefined;
@@ -32,10 +32,13 @@ export class ScheduleAutomation {
         private readonly adapter: ioBroker.Adapter,
         private readonly wallbox: Wallbox,
         private readonly completionDelayMs = COMPLETION_DELAY_MS,
-    ) {}
+    ) {
+        this.settings = scheduleFromConfig(adapter.config);
+    }
 
     public async start(enabled: boolean): Promise<void> {
         this.enabled = enabled;
+        await this.loadSettings();
         this.charging = Boolean(await this.wallbox.objects.read(`${SCHEDULE}.charging`));
         await this.wallbox.objects.write(`${SCHEDULE}.enabled`, enabled);
     }
@@ -73,6 +76,17 @@ export class ScheduleAutomation {
         }
     }
 
+    /** Handles a value that the user wrote to one of the "settings" states. It applies from the next start on. */
+    public async applySetting(field: string, value: ioBroker.StateValue): Promise<void> {
+        try {
+            this.settings = changeSchedule(this.settings, field, value);
+        } finally {
+            // Also shows the value again that is still used if the new one is invalid
+            await this.publishSettings();
+        }
+        await this.planNextRun();
+    }
+
     public async onStatus(ref: ConnectorRef, status: string): Promise<void> {
         if (!this.charging || this.stopped || !sameConnector(ref, this.connector())) {
             return;
@@ -102,17 +116,40 @@ export class ScheduleAutomation {
         return this.wallbox.find(scheduleChargePointId, scheduleConnectorId);
     }
 
-    private weekdays(): number[] {
-        const { config } = this.adapter;
-        return [
-            config.scheduleSunday,
-            config.scheduleMonday,
-            config.scheduleTuesday,
-            config.scheduleWednesday,
-            config.scheduleThursday,
-            config.scheduleFriday,
-            config.scheduleSaturday,
-        ].flatMap((isSelected, day) => (isSelected ? [day] : []));
+    /**
+     * The states keep the schedule across restarts. The configuration of the instance only replaces them
+     * if the schedule was changed there since the last start.
+     */
+    private async loadSettings(): Promise<void> {
+        const { scheduleEndTime } = this.adapter.config;
+        if (scheduleEndTime?.trim() && !parseClockTime(scheduleEndTime.trim())) {
+            this.adapter.log.warn(`Ignoring invalid schedule end time: ${scheduleEndTime}`);
+        }
+
+        this.settings = scheduleFromConfig(this.adapter.config);
+        const configured = JSON.stringify(this.settings);
+        const channel = await this.adapter.getObjectAsync(SETTINGS);
+        const isConfigChanged = channel?.native?.configured !== configured;
+        if (!isConfigChanged) {
+            for (const field of Object.keys(this.settings)) {
+                const value = await this.wallbox.objects.read(`${SETTINGS}.${field}`);
+                try {
+                    this.settings = changeSchedule(this.settings, field, value);
+                } catch {
+                    // Missing or invalid: the configured value stays
+                }
+            }
+        }
+        await this.publishSettings();
+        if (isConfigChanged) {
+            await this.adapter.extendObjectAsync(SETTINGS, { native: { configured } });
+        }
+    }
+
+    private async publishSettings(): Promise<void> {
+        for (const field of Object.keys(this.settings) as (keyof ScheduleSettings)[]) {
+            await this.wallbox.objects.write(`${SETTINGS}.${field}`, this.settings[field]);
+        }
     }
 
     private async planNextRun(): Promise<void> {
@@ -122,11 +159,9 @@ export class ScheduleAutomation {
         if (this.stopped) {
             return;
         }
-        const nextRun = this.enabled
-            ? nextScheduleRun(new Date(), this.adapter.config.scheduleTime, this.weekdays())
-            : undefined;
-        await objects.write(`${SCHEDULE}.active`, Boolean(nextRun));
-        await objects.write(`${SCHEDULE}.nextRun`, nextRun ? formatDateTimeKey(nextRun) : '');
+        const weekdays = WEEKDAYS.flatMap((day, index) => (this.settings[day] ? [index] : []));
+        const nextRun = this.enabled ? nextScheduleRun(new Date(), this.settings.startTime, weekdays) : undefined;
+        // Several settings may change at once: set the timer before waiting, so that no outdated one remains
         if (nextRun) {
             this.startTimer = this.adapter.setTimeout(
                 () => {
@@ -135,6 +170,18 @@ export class ScheduleAutomation {
                 },
                 Math.max(1, nextRun.getTime() - Date.now()),
             );
+        }
+
+        const planId = ++this.planId;
+        await objects.write(`${SCHEDULE}.active`, Boolean(nextRun));
+        if (planId !== this.planId) {
+            return;
+        }
+        await objects.write(`${SCHEDULE}.nextRun`, nextRun ? formatDateTimeKey(nextRun) : '');
+        if (planId !== this.planId) {
+            return;
+        }
+        if (nextRun) {
             if (!this.charging) {
                 await this.setAction('planned', formatDateTimeKey(nextRun));
             }
@@ -157,11 +204,7 @@ export class ScheduleAutomation {
             return;
         }
 
-        const current = clamp(
-            Math.trunc(configNumber(this.adapter.config.scheduleCurrent, 16)),
-            MIN_CURRENT,
-            MAX_CURRENT,
-        );
+        const { current, durationMinutes, endTime } = this.settings;
         await this.wallbox.setCurrent(ref, current);
         const result = await this.wallbox.remoteStart(ref);
         const startedAt = new Date();
@@ -175,12 +218,7 @@ export class ScheduleAutomation {
         await objects.write(`${SCHEDULE}.charging`, true);
         await this.setAction('started', `${current} A`);
 
-        const { scheduleDurationMinutes, scheduleEndTime } = this.adapter.config;
-        const endTime = scheduleEndTime?.trim();
-        if (endTime && !parseClockTime(endTime)) {
-            this.adapter.log.warn(`Ignoring invalid schedule end time: ${endTime}`);
-        }
-        const stopAt = scheduledChargeStopAt(startedAt, configNumber(scheduleDurationMinutes, 0), endTime);
+        const stopAt = scheduledChargeStopAt(startedAt, durationMinutes, endTime);
         await objects.write(`${SCHEDULE}.stopAt`, stopAt?.toISOString() || '');
         await objects.write(`${SCHEDULE}.stopPending`, Boolean(stopAt));
         this.adapter.clearTimeout(this.stopTimer);

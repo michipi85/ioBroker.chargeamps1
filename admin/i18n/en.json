@@ -95,6 +95,7 @@
     "Sunday": "Sunday",
     "Sunset state ID": "Sunset state ID",
     "The maximum current must not be lower than the minimum current.": "The maximum current must not be lower than the minimum current.",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "The schedule has priority: PV automation does not run while schedule automation is enabled.",
     "Thursday": "Thursday",
     "Time in HH:mm format, for example 22:30.": "Time in HH:mm format, for example 22:30.",
