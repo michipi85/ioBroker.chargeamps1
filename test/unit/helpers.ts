@@ -52,8 +52,13 @@ export class FakeAdapter {
 
     public extendObjectAsync(id: string, object: ioBroker.PartialObject): Promise<void> {
         this.objectWrites++;
-        this.objects[id] = object;
+        const native = { ...this.objects[id]?.native, ...object.native };
+        this.objects[id] = { ...this.objects[id], ...object, native } as ioBroker.PartialObject;
         return Promise.resolve();
+    }
+
+    public getObjectAsync(id: string): Promise<ioBroker.PartialObject | null> {
+        return Promise.resolve(this.objects[id] ?? null);
     }
 
     public setStateAsync(id: string, value: ioBroker.StateValue): Promise<void> {

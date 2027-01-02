@@ -95,6 +95,7 @@
     "Sunday": "星期日",
     "Sunset state ID": "日落状态 ID",
     "The maximum current must not be lower than the minimum current.": "最大电流不得低于最小电流。",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "也可以通过 automation.schedule.settings 下的数据点更改时间表。这些值不会显示在此处。如果在此处更改时间表并保存，本页的值将覆盖这些数据点。",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "计划优先：启用计划自动化时，光伏自动化不会运行。",
     "Thursday": "周四",
     "Time in HH:mm format, for example 22:30.": "时间采用 HH:mm 格式，例如 22:30。",

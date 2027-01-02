@@ -95,6 +95,7 @@
     "Sunday": "неділя",
     "Sunset state ID": "ID штату Sunset",
     "The maximum current must not be lower than the minimum current.": "Максимальний струм не повинен бути меншим за мінімальний.",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "Розклад також можна змінити через точки даних у automation.schedule.settings. Їхні значення тут не відображаються. Якщо змінити розклад тут і зберегти, значення цієї сторінки замінять їх.",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "Розклад має пріоритет: автоматизація PV не працює, доки ввімкнено автоматизацію за розкладом.",
     "Thursday": "четвер",
     "Time in HH:mm format, for example 22:30.": "Час у форматі ГГ:хв, наприклад 22:30.",

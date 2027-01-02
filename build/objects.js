@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ObjectWriter = exports.SCHEDULE_ACTIONS = exports.PV_ACTIONS = exports.PV_DECISIONS = void 0;
+const schedule_1 = require("./schedule");
 const utils_1 = require("./utils");
 /** Values of automation.pv.decision with their English texts, which are the keys of the translations. */
 exports.PV_DECISIONS = {
@@ -151,6 +152,24 @@ class ObjectWriter {
             states: this.labels(exports.SCHEDULE_ACTIONS),
         });
         await this.ensureValue(`${schedule}.lastActionDetail`, 'Details of the last action', 'string', 'text');
+        const settings = `${schedule}.settings`;
+        await this.ensureChannel(settings, 'Settings');
+        await this.ensureSetting(`${settings}.startTime`, 'Start time (HH:mm)', 'string', 'text');
+        await this.ensureSetting(`${settings}.endTime`, 'End time (HH:mm, empty: none)', 'string', 'text');
+        await this.ensureSetting(`${settings}.durationMinutes`, 'Maximum duration (0: unlimited)', 'number', 'level', {
+            unit: 'min',
+            min: 0,
+            max: schedule_1.MAX_DURATION_MINUTES,
+        });
+        await this.ensureSetting(`${settings}.current`, 'Charging current', 'number', 'level.current', {
+            unit: 'A',
+            min: utils_1.MIN_CURRENT,
+            max: utils_1.MAX_CURRENT,
+        });
+        for (const day of schedule_1.WEEKDAYS) {
+            const name = day.charAt(0).toUpperCase() + day.slice(1);
+            await this.ensureSetting(`${settings}.${day}`, name, 'boolean', 'switch');
+        }
     }
     async ensureChargePoint(chargePoint) {
         const cp = `chargepoints.${(0, utils_1.objectId)(chargePoint.id)}`;

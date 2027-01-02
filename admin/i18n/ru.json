@@ -95,6 +95,7 @@
     "Sunday": "Воскресенье",
     "Sunset state ID": "Идентификатор состояния заката",
     "The maximum current must not be lower than the minimum current.": "Максимальный ток не должен быть меньше минимального.",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "Расписание можно также изменить через точки данных в automation.schedule.settings. Их значения здесь не отображаются. Если изменить расписание здесь и сохранить, значения этой страницы заменят их.",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "Расписание имеет приоритет: автоматизация PV не работает, пока включена автоматизация по расписанию.",
     "Thursday": "Четверг",
     "Time in HH:mm format, for example 22:30.": "Время в формате ЧЧ:мм, например 22:30.",

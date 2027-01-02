@@ -113,6 +113,20 @@ The surplus has to last for 2 minutes before charging starts, and has to be miss
 
 Charging also ends when the car has been reporting for five minutes that it does not need any more power. You can switch the schedule on and off with `automation.schedule.enabled`, and `automation.schedule.nextRun` shows the next start.
 
+### Changing the schedule in your visualization
+
+Once the schedule automation is enabled in the settings, you can change the schedule with these data points under `automation.schedule.settings`:
+
+| Data point               | Meaning                                                 |
+| ------------------------ | ------------------------------------------------------- |
+| `startTime`              | Start time, for example `22:30`                         |
+| `endTime`                | End time, empty for none                                |
+| `durationMinutes`        | Maximum duration in minutes, 0 for none                 |
+| `current`                | Charging current, 6 to 32 A                             |
+| `monday` up to `sunday`  | Weekdays on which charging starts (`true` or `false`)   |
+
+Changes apply from the next start, a charge that is already running is not affected. The values are kept when the adapter restarts. They are not copied to the settings page: if you change the schedule there and save, the values of the settings page replace the data points.
+
 PV automation and schedule cannot run at the same time. The schedule has priority.
 
 ## Problems and solutions
@@ -149,6 +163,10 @@ PV automation and schedule cannot run at the same time. The schedule has priorit
 | `error`                         | See the log                                   |
 
 ## Changelog
+### **WORK IN PROGRESS**
+
+- The schedule can be changed with data points, for example in a visualization
+
 ### 2.0.1 (2027-01-01)
 
 - Daily and monthly consumption are reset at midnight, even if the wallbox does not report anything

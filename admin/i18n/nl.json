@@ -95,6 +95,7 @@
     "Sunday": "Zondag",
     "Sunset state ID": "ID van de zonsondergangstatus",
     "The maximum current must not be lower than the minimum current.": "De maximale stroom mag niet lager zijn dan de minimale stroom.",
+    "The schedule can also be changed with the data points under automation.schedule.settings. They are not shown here. If you change the schedule here and save, the values of this page replace them.": "Het schema kan ook worden gewijzigd via de datapunten onder automation.schedule.settings. Hun waarden worden hier niet getoond. Als je het schema hier wijzigt en opslaat, vervangen de waarden van deze pagina de datapunten.",
     "The schedule has priority: PV automation does not run while schedule automation is enabled.": "Het schema heeft voorrang: de PV-automatisering werkt niet zolang de schema-automatisering is ingeschakeld.",
     "Thursday": "Donderdag",
     "Time in HH:mm format, for example 22:30.": "Tijd in het formaat HH:mm, bijvoorbeeld 22:30.",

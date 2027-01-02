@@ -1,4 +1,5 @@
 import type { ChargePoint } from './chargeamps-api';
+import { MAX_DURATION_MINUTES, WEEKDAYS } from './schedule';
 import { CONNECTOR_MODES, DIMMER_VALUES, MAX_CURRENT, MIN_CURRENT, objectId } from './utils';
 
 export type Translate = (key: string) => string;
@@ -185,6 +186,25 @@ export class ObjectWriter {
             states: this.labels(SCHEDULE_ACTIONS),
         });
         await this.ensureValue(`${schedule}.lastActionDetail`, 'Details of the last action', 'string', 'text');
+
+        const settings = `${schedule}.settings`;
+        await this.ensureChannel(settings, 'Settings');
+        await this.ensureSetting(`${settings}.startTime`, 'Start time (HH:mm)', 'string', 'text');
+        await this.ensureSetting(`${settings}.endTime`, 'End time (HH:mm, empty: none)', 'string', 'text');
+        await this.ensureSetting(`${settings}.durationMinutes`, 'Maximum duration (0: unlimited)', 'number', 'level', {
+            unit: 'min',
+            min: 0,
+            max: MAX_DURATION_MINUTES,
+        });
+        await this.ensureSetting(`${settings}.current`, 'Charging current', 'number', 'level.current', {
+            unit: 'A',
+            min: MIN_CURRENT,
+            max: MAX_CURRENT,
+        });
+        for (const day of WEEKDAYS) {
+            const name = day.charAt(0).toUpperCase() + day.slice(1);
+            await this.ensureSetting(`${settings}.${day}`, name, 'boolean', 'switch');
+        }
     }
 
     public async ensureChargePoint(chargePoint: ChargePoint): Promise<void> {
